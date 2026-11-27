@@ -11,6 +11,8 @@ import VehicleCollections from "@/components/VehicleCollections";
 import GoogleReviewsSection from "@/components/GoogleReviewsSection";
 import BookingProcessSection from "@/components/BookingProcessSection";
 import FloatingBackdrop from "@/components/FloatingBackdrop";
+import CategoryShowcase from "@/components/CategoryShowcase";
+import CategorySpotlights from "@/components/CategorySpotlights";
 import { Star, Shield, Clock, Map, ChevronRight, Key, Plane, UserCheck, Coins, ArrowRight, ArrowUpRight, Check } from 'lucide-react';
 
 import { generatePageMetadata, getSeoForPath } from "@/lib/seo";
@@ -186,6 +188,10 @@ export default async function Home() {
 
         </div>
       </section>
+
+      {/* SECTION 1.5: VEHICLE CATEGORIES (The Garage) */}
+      <CategoryShowcase cars={cars} />
+      <CategorySpotlights cars={cars} />
 
       {/* SECTION 2: SERVICES SECTION */}
       <section className="py-24 relative isolate overflow-hidden z-10 bg-[#FAF6F0] border-t border-[#E7DFD5]">

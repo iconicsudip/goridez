@@ -368,7 +368,7 @@ export default function UnifiedCarBookingSidebar({
   const hasTaxi = car.serviceTypes?.includes('TAXI');
 
   return (
-    <div className="card-luxury border-classic-frame bg-[#FEFBF8] border-[#E7DFD5] rounded-3xl p-6 md:p-8 lg:sticky lg:top-28 font-serif shadow-sm">
+    <div className="rounded-[28px] border border-[#C89D5C]/40 bg-[#FFFDFA] p-6 shadow-[0_30px_70px_-30px_rgba(85,26,12,0.45)] ring-1 ring-white md:p-8 lg:sticky lg:top-28 font-serif">
       {/* TABS */}
       <div className="flex bg-[#FAF6F0] border border-[#E7DFD5] p-1.5 rounded-2xl mb-8 overflow-x-auto hide-scrollbar">
         {hasSelfDrive && (

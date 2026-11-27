@@ -14,33 +14,61 @@ export default function ImageUpload({ value, onChange, placeholder = 'https://im
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  const [progress, setProgress] = useState<number | null>(null);
+  const [status, setStatus] = useState<string>('');
+
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
+    const isVideo = file.type.startsWith('video/');
+    const mb = (n: number) => `${(n / 1048576).toFixed(1)} MB`;
+
     try {
       setIsUploading(true);
+      setProgress(0);
+      setStatus(isVideo ? `Uploading ${mb(file.size)}…` : '');
+
       const formData = new FormData();
       formData.append('file', file);
 
-      const res = await fetch('/api/upload', {
-        method: 'POST',
-        body: formData,
+      // XMLHttpRequest (not fetch) so we can show real upload progress for large videos
+      const data = await new Promise<any>((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        xhr.open('POST', '/api/upload');
+        xhr.timeout = 10 * 60 * 1000;
+        xhr.upload.onprogress = (ev) => {
+          if (!ev.lengthComputable) return;
+          const pct = Math.round((ev.loaded / ev.total) * 100);
+          setProgress(pct);
+          if (isVideo && pct >= 100) setStatus('Compressing video on the server… this can take a minute');
+        };
+        xhr.onload = () => {
+          let body: any = null;
+          try { body = JSON.parse(xhr.responseText); } catch { /* non-JSON error page */ }
+          if (xhr.status >= 200 && xhr.status < 300) resolve(body);
+          else reject(new Error(body?.error || `Upload failed (HTTP ${xhr.status})`));
+        };
+        xhr.onerror = () => reject(new Error('Network error while uploading. Check your connection and try again.'));
+        xhr.ontimeout = () => reject(new Error('Upload timed out. Try a shorter or smaller video.'));
+        xhr.send(formData);
       });
 
-      if (!res.ok) {
-        throw new Error('Upload failed');
-      }
-
-      const data = await res.json();
-      if (data.url) {
+      if (data?.url) {
         onChange(data.url);
+        if (isVideo && data.originalSize && data.size) {
+          setStatus(data.compressed ? `Compressed ${mb(data.originalSize)} → ${mb(data.size)}` : `Uploaded ${mb(data.size)}`);
+        } else {
+          setStatus('');
+        }
       }
-    } catch (error) {
-      console.error('Error uploading image:', error);
-      alert('Failed to upload image. Please try again.');
+    } catch (error: any) {
+      console.error('Error uploading file:', error);
+      setStatus('');
+      alert(error?.message || 'Failed to upload. Please try again.');
     } finally {
       setIsUploading(false);
+      setProgress(null);
       // Reset input so the same file can be uploaded again if needed
       if (fileInputRef.current) {
         fileInputRef.current.value = '';
@@ -82,6 +110,16 @@ export default function ImageUpload({ value, onChange, placeholder = 'https://im
           Upload
         </button>
       </div>
+      {(isUploading || status) && (
+        <div className="space-y-1.5">
+          {isUploading && progress !== null && (
+            <div className="h-1.5 w-full overflow-hidden rounded-full bg-gray-200">
+              <div className="h-full rounded-full bg-[#551A0C] transition-all duration-300" style={{ width: `${progress}%` }} />
+            </div>
+          )}
+          {status && <p className="text-[11px] font-medium text-gray-600">{status}</p>}
+        </div>
+      )}
       {value && (
         <div className="mt-3 relative w-full h-32 rounded-xl overflow-hidden bg-gray-50 border border-gray-300 group">
           {value.match(/\.(mp4|webm)$/i) ? (
