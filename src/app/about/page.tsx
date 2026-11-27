@@ -19,6 +19,8 @@ import {
 } from 'lucide-react';
 
 import { generatePageMetadata, getSeoForPath } from '@/lib/seo';
+import FloatingBackdrop from '@/components/FloatingBackdrop';
+import PatronGallery from '@/components/PatronGallery';
 
 export const revalidate = 300;
 
@@ -43,7 +45,13 @@ export default async function AboutPage() {
 
   const rawTitle = data?.title || 'About GoRidez';
   const subtitle = data?.subtitle || 'Architects of Sovereign Rajasthan Mobility & Private Excursions';
-  const content = data?.content || '';
+  const rawContent = data?.content || '';
+  // The rich-text editor saves empty markup such as "<h1></h1>" or "<p></p>" when nothing is written.
+  // Treat it as real content only if it has visible text or media.
+  const hasRichContent = (html: string) =>
+    /<(img|video|iframe|table)\b/i.test(html) ||
+    html.replace(/<[^>]*>/g, '').replace(/&nbsp;|&#160;/gi, ' ').trim().length > 0;
+  const content = hasRichContent(rawContent) ? rawContent : '';
   const bannerImage = data?.imageUrl || 'https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&w=1800&q=80';
 
   const hasReviews = (siteSettings?.googleTotalReviews || 0) > 0;
@@ -212,8 +220,10 @@ export default async function AboutPage() {
       {/* ─────────────────────────────────────────────────────────────
           3. EDITORIAL NARRATIVE — THE GORIDEZ HERITAGE MANIFEST
       ───────────────────────────────────────────────────────────── */}
-      <section className="container mx-auto px-4 relative z-10 mb-28 max-w-6xl">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
+      <section className="relative isolate mb-28 overflow-hidden py-6">
+        <FloatingBackdrop tone="light" variant="a" road={false} subtle />
+      <div className="container mx-auto px-4 relative z-10 max-w-6xl">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start lg:items-stretch">
           
           {/* Left Column: Philosophical Credo */}
           <div className="lg:col-span-5 flex flex-col justify-between">
@@ -259,73 +269,85 @@ export default async function AboutPage() {
             </div>
           </div>
 
-          {/* Right Column: Custom DB Content or The 3 Core Pillars */}
+          {/* Right Column: photo collage + pillars (never blank) */}
           <div className="lg:col-span-7">
-            {content && content.trim() !== '' ? (
-              <div className="card-luxury bg-white border border-[#D4C3B2] p-8 md:p-12 rounded-3xl shadow-[0_16px_40px_rgba(42,14,7,0.08)]">
-                <div
-                  className="prose prose-stone max-w-none prose-headings:font-serif prose-headings:font-black prose-headings:text-[#551A0C] prose-headings:uppercase prose-p:text-[#6A5749] prose-p:leading-relaxed prose-p:text-base prose-strong:text-[#250903] prose-strong:font-bold prose-li:text-[#6A5749]"
-                  dangerouslySetInnerHTML={{ __html: content }}
-                />
-              </div>
+            {/* Collage of the three real service photos */}
+            {(() => {
+              const shots = [
+                { src: (hp as any)?.selfDriveImage, label: 'Self-drive' },
+                { src: (hp as any)?.chauffeurImage, label: 'Chauffeur' },
+                { src: (hp as any)?.airportTransferImage, label: 'Airport transfers' },
+              ].filter((x) => !!x.src);
+              if (shots.length === 0) return null;
+              const frame = 'absolute overflow-hidden rounded-[26px] border-[6px] border-white bg-[#F0E9DF] shadow-[0_26px_50px_-20px_rgba(42,14,7,0.5)] ring-1 ring-[#C89D5C]/40 transition-transform duration-700 hover:z-30 hover:scale-[1.03]';
+              const cap = 'absolute bottom-3 left-3 rounded-full bg-[#551A0C]/90 px-3 py-1 text-[9px] font-bold uppercase tracking-widest text-[#DFB574]';
+              return (
+                <div className="relative mb-12 h-[320px] sm:h-[400px] lg:h-[430px]">
+                  {/* gold halo + dashed ring */}
+                  <span aria-hidden className="absolute left-[38%] top-[48%] h-[340px] w-[340px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(223,181,116,0.35)_0%,transparent_70%)]" />
+                  <span aria-hidden className="absolute left-[38%] top-[48%] h-[400px] w-[400px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-dashed border-[#C89D5C]/40 animate-[spin_70s_linear_infinite] motion-reduce:animate-none" />
+
+                  {/* main photo */}
+                  <div className={`${frame} left-0 top-4 z-20 h-[78%] w-[58%] -rotate-2`}>
+                    <Image src={shots[0].src} alt={shots[0].label} fill sizes="(max-width: 1024px) 60vw, 400px" className="object-cover" unoptimized />
+                    <span className={cap}>{shots[0].label}</span>
+                  </div>
+
+                  {/* secondary photos */}
+                  {shots[1] && (
+                    <div className={`${frame} right-0 top-0 z-10 h-[52%] w-[44%] rotate-3`}>
+                      <Image src={shots[1].src} alt={shots[1].label} fill sizes="(max-width: 1024px) 45vw, 300px" className="object-cover" unoptimized />
+                      <span className={cap}>{shots[1].label}</span>
+                    </div>
+                  )}
+                  {shots[2] && (
+                    <div className={`${frame} bottom-0 right-[6%] z-10 h-[46%] w-[40%] -rotate-1`}>
+                      <Image src={shots[2].src} alt={shots[2].label} fill sizes="(max-width: 1024px) 42vw, 280px" className="object-cover" unoptimized />
+                      <span className={cap}>{shots[2].label}</span>
+                    </div>
+                  )}
+
+                  {/* real counts */}
+                  <div className="absolute bottom-2 left-[8%] z-30 flex items-center gap-4 rounded-2xl bg-[#551A0C] px-5 py-3 text-[#DFB574] shadow-[0_18px_40px_-14px_rgba(85,26,12,0.8)] ring-1 ring-[#DFB574]/40">
+                    <div>
+                      <div className="font-heading text-2xl font-black leading-none text-white">{carCount}</div>
+                      <div className="mt-0.5 text-[9px] font-bold uppercase tracking-widest">Vehicles</div>
+                    </div>
+                    <span className="h-8 w-px bg-[#DFB574]/40" />
+                    <div>
+                      <div className="font-heading text-2xl font-black leading-none text-white">{cityCount}</div>
+                      <div className="mt-0.5 text-[9px] font-bold uppercase tracking-widest">{cityCount === 1 ? 'City' : 'Cities'}</div>
+                    </div>
+                  </div>
+                </div>
+              );
+            })()}
+
+            {content ? (
+              <div
+                className="prose prose-stone max-w-none border-t border-[#E7DFD5] pt-8 prose-headings:font-serif prose-headings:font-black prose-headings:text-[#551A0C] prose-headings:uppercase prose-p:text-[#6A5749] prose-p:leading-relaxed prose-p:text-base prose-strong:text-[#250903] prose-strong:font-bold prose-li:text-[#6A5749]"
+                dangerouslySetInnerHTML={{ __html: content }}
+              />
             ) : (
-              <div className="flex flex-col gap-6">
-                
-                {/* Pillar 1 */}
-                <div className="card-luxury bg-white border border-[#D4C3B2] hover:border-[#C89D5C] rounded-3xl p-7 shadow-[0_12px_32px_rgba(42,14,7,0.06)] transition-all duration-300 group">
-                  <div className="flex items-start gap-5">
-                    <div className="w-12 h-12 rounded-2xl bg-[#551A0C] text-[#DFB574] border border-[#C89D5C]/40 flex items-center justify-center font-mono font-bold text-sm shrink-0 shadow-sm group-hover:scale-105 transition-transform">
-                      01
+              <ol className="divide-y divide-[#E7DFD5] border-y border-[#E7DFD5]">
+                {[
+                  ['01', 'Pristine Automotive Collection', 'Every vehicle in our sovereign fleet undergoes a multi-point mechanical inspection, complete cabin deep-cleaning, and sanitization before being released for your journey.'],
+                  ['02', 'Chauffeured Etiquette & Route Mastery', 'Our seasoned royal chauffeurs are adept at navigating both winding old-city palace lanes and high-speed express corridors, providing discreet, courteous, and timely service.'],
+                  ['03', 'Unwavering Transparency', 'No ambiguous fuel clauses, unexpected terminal fees, or hidden kilometer calculations. Every agreement is clear, documented, and delivered upfront with sovereign honor.'],
+                ].map(([n, title, text]) => (
+                  <li key={n} className="group flex gap-6 py-7 transition-colors hover:bg-[#FFFBF3]/70 sm:gap-8 sm:px-2">
+                    <span className="w-[68px] shrink-0 font-heading text-5xl font-black leading-none text-transparent [-webkit-text-stroke:1.5px_#C89D5C] transition-colors group-hover:text-[#DFB574]/30 sm:w-[84px] sm:text-6xl">{n}</span>
+                    <div className="min-w-0">
+                      <h3 className="mb-2 font-heading text-lg font-extrabold uppercase tracking-tight text-[#250903] transition-colors group-hover:text-[#551A0C] sm:text-xl">{title}</h3>
+                      <p className="text-sm font-normal leading-relaxed text-[#6A5749]">{text}</p>
                     </div>
-                    <div>
-                      <h3 className="font-serif font-black text-lg text-[#250903] uppercase tracking-tight mb-2 group-hover:text-[#551A0C] transition-colors">
-                        Pristine Automotive Collection
-                      </h3>
-                      <p className="text-sm text-[#6A5749] leading-relaxed font-normal">
-                        Every vehicle in our sovereign fleet undergoes a multi-point mechanical inspection, complete cabin deep-cleaning, and sanitization before being released for your journey.
-                      </p>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Pillar 2 */}
-                <div className="card-luxury bg-white border border-[#D4C3B2] hover:border-[#C89D5C] rounded-3xl p-7 shadow-[0_12px_32px_rgba(42,14,7,0.06)] transition-all duration-300 group">
-                  <div className="flex items-start gap-5">
-                    <div className="w-12 h-12 rounded-2xl bg-[#551A0C] text-[#DFB574] border border-[#C89D5C]/40 flex items-center justify-center font-mono font-bold text-sm shrink-0 shadow-sm group-hover:scale-105 transition-transform">
-                      02
-                    </div>
-                    <div>
-                      <h3 className="font-serif font-black text-lg text-[#250903] uppercase tracking-tight mb-2 group-hover:text-[#551A0C] transition-colors">
-                        Chauffeured Etiquette &amp; Route Mastery
-                      </h3>
-                      <p className="text-sm text-[#6A5749] leading-relaxed font-normal">
-                        Our seasoned royal chauffeurs are adept at navigating both winding old-city palace lanes and high-speed express corridors, providing discreet, courteous, and timely service.
-                      </p>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Pillar 3 */}
-                <div className="card-luxury bg-white border border-[#D4C3B2] hover:border-[#C89D5C] rounded-3xl p-7 shadow-[0_12px_32px_rgba(42,14,7,0.06)] transition-all duration-300 group">
-                  <div className="flex items-start gap-5">
-                    <div className="w-12 h-12 rounded-2xl bg-[#551A0C] text-[#DFB574] border border-[#C89D5C]/40 flex items-center justify-center font-mono font-bold text-sm shrink-0 shadow-sm group-hover:scale-105 transition-transform">
-                      03
-                    </div>
-                    <div>
-                      <h3 className="font-serif font-black text-lg text-[#250903] uppercase tracking-tight mb-2 group-hover:text-[#551A0C] transition-colors">
-                        Unwavering Transparency
-                      </h3>
-                      <p className="text-sm text-[#6A5749] leading-relaxed font-normal">
-                        No ambiguous fuel clauses, unexpected terminal fees, or hidden kilometer calculations. Every agreement is clear, documented, and delivered upfront with sovereign honor.
-                      </p>
-                    </div>
-                  </div>
-                </div>
-
-              </div>
+                  </li>
+                ))}
+              </ol>
             )}
           </div>
         </div>
+      </div>
       </section>
 
       {/* ─────────────────────────────────────────────────────────────
@@ -576,65 +598,7 @@ export default async function AboutPage() {
       {/* ─────────────────────────────────────────────────────────────
           7. DISTINGUISHED PATRONS — HAPPY CUSTOMER PORTFOLIO
       ───────────────────────────────────────────────────────────── */}
-      {happyCustomers.length > 0 && (
-        <section className="container mx-auto px-4 relative z-10 mb-28 max-w-6xl">
-          <div className="text-center mb-14 max-w-2xl mx-auto">
-            <div className="inline-flex items-center gap-2 border border-[#D4C3B2] rounded-full px-4 py-1.5 mb-4 bg-white shadow-2xs">
-              <Award size={13} className="text-[#C89D5C]" />
-              <span className="text-[#551A0C] text-[10px] font-bold font-mono tracking-[0.25em] uppercase">
-                ✦ PATRON GALLERY &amp; MOMENTS
-              </span>
-            </div>
-            <h2 className="text-3xl md:text-5xl font-serif font-black uppercase tracking-tight text-[#250903] leading-none mb-3">
-              Distinguished <span className="font-editorial italic font-normal text-[#551A0C]">Patrons</span>
-            </h2>
-            <p className="text-[#6A5749] text-sm md:text-base leading-relaxed font-normal">
-              A growing family of discerning voyagers who entrusted their Rajasthan passage to GoRidez.
-            </p>
-          </div>
-
-          <div className="columns-1 sm:columns-2 lg:columns-3 gap-6">
-            {happyCustomers.map((customer, idx) => {
-              const aspect = idx % 3 === 0 ? 'aspect-[3/4]' : idx % 3 === 1 ? 'aspect-square' : 'aspect-[4/5]';
-              return (
-                <div key={customer.id} className="break-inside-avoid mb-6 group">
-                  <div className={`relative w-full ${aspect} rounded-3xl overflow-hidden shadow-sm hover:shadow-2xl transition-all duration-500 border border-[#D4C3B2] hover:border-[#C89D5C] bg-white`}>
-                    <Image
-                      src={customer.imageUrl}
-                      alt={customer.name || 'Happy GoRidez customer'}
-                      fill
-                      className="object-cover group-hover:scale-105 transition-transform duration-700"
-                      unoptimized
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-                  </div>
-                  {(customer.name || customer.location) && (
-                    <div className="mt-3.5 px-2 flex items-center justify-between">
-                      <div>
-                        {customer.name && (
-                          <p className="text-sm font-bold font-serif text-[#250903] uppercase tracking-wide">
-                            {customer.name}
-                          </p>
-                        )}
-                        {customer.location && (
-                          <p className="text-[11px] text-[#8C6D53] font-mono uppercase tracking-wider">
-                            {customer.location}
-                          </p>
-                        )}
-                      </div>
-                      <div className="flex items-center text-[#C89D5C]">
-                        {[...Array(5)].map((_, i) => (
-                          <Star key={i} size={11} className="fill-[#C89D5C]" />
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        </section>
-      )}
+      {happyCustomers.length > 0 && <PatronGallery customers={happyCustomers} />}
 
       {/* ─────────────────────────────────────────────────────────────
           8. GRAND INVITATION BANNER — FINAL CTA

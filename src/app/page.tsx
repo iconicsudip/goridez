@@ -13,6 +13,7 @@ import BookingProcessSection from "@/components/BookingProcessSection";
 import FloatingBackdrop from "@/components/FloatingBackdrop";
 import CategoryShowcase from "@/components/CategoryShowcase";
 import CategorySpotlights from "@/components/CategorySpotlights";
+import FleetLens from "@/components/FleetLens";
 import { Star, Shield, Clock, Map, ChevronRight, Key, Plane, UserCheck, Coins, ArrowRight, ArrowUpRight, Check } from 'lucide-react';
 
 import { generatePageMetadata, getSeoForPath } from "@/lib/seo";
@@ -188,6 +189,9 @@ export default async function Home() {
 
         </div>
       </section>
+
+      {/* SECTION 1.2: FLEET LENS (right after the hero) */}
+      <FleetLens cars={cars} />
 
       {/* SECTION 1.5: VEHICLE CATEGORIES (The Garage) */}
       <CategoryShowcase cars={cars} />

@@ -69,8 +69,8 @@ export default function FloatingBackdrop({
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
       {/* soft colour blooms */}
-      <span className={`absolute -left-24 top-[12%] h-[420px] w-[420px] rounded-full blur-[110px] animate-float-slow motion-reduce:animate-none ${glowA}`} />
-      <span className={`absolute -right-24 bottom-[8%] h-[460px] w-[460px] rounded-full blur-[120px] animate-float-reverse motion-reduce:animate-none ${glowB}`} />
+      <span className={`absolute -left-24 top-[12%] h-[420px] w-[420px] rounded-full blur-[110px] ${glowA}`} />
+      <span className={`absolute -right-24 bottom-[8%] h-[460px] w-[460px] rounded-full blur-[120px] ${glowB}`} />
 
       {/* dotted road with a slowly driving car */}
       {road && (
@@ -94,7 +94,7 @@ export default function FloatingBackdrop({
         <Icon
           key={i}
           strokeWidth={1.2}
-          className={`absolute ${pos} ${size} ${anim} motion-reduce:animate-none ${dim ? iconAlt : iconCls} ${dim ? 'opacity-40' : dark ? 'opacity-40' : 'opacity-60'}`}
+          className={`absolute will-change-transform ${pos} ${size} ${anim} motion-reduce:animate-none ${dim ? iconAlt : iconCls} ${dim ? 'opacity-40' : dark ? 'opacity-40' : 'opacity-60'}`}
         />
       ))}
       </div>

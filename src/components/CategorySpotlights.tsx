@@ -31,7 +31,7 @@ const perksOf = (c: Car) => getCarPerks(c, getCarPricing(c).refPkg);
 function Avail({ car, className = '' }: { car: Car; className?: string }) {
   const ok = isAvail(car);
   return (
-    <span className={`flex items-center gap-1.5 rounded-full bg-white/85 px-2.5 py-1 text-[9px] font-bold uppercase tracking-wider backdrop-blur ${ok ? 'text-emerald-800' : 'text-amber-800'} ${className}`}>
+    <span className={`flex items-center gap-1.5 rounded-full bg-white/85 px-2.5 py-1 text-[9px] font-bold uppercase tracking-wider ${ok ? 'text-emerald-800' : 'text-amber-800'} ${className}`}>
       <span className="relative flex h-1.5 w-1.5">
         {ok && <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500/70 motion-reduce:animate-none" />}
         <span className={`relative inline-flex h-1.5 w-1.5 rounded-full ${ok ? 'bg-emerald-600' : 'bg-amber-600'}`} />
@@ -102,7 +102,7 @@ function DesertRunners({ cars }: { cars: Car[] }) {
                 href={href(c)}
                 className={`group relative block ${i % 2 ? 'lg:mt-10' : ''}`}
               >
-                <div className="relative rounded-[30px] bg-white/70 p-3 shadow-[0_24px_50px_-20px_rgba(120,60,10,0.45)] ring-1 ring-[#C89D5C]/40 backdrop-blur transition-all duration-500 group-hover:-translate-y-2 group-hover:shadow-[0_34px_60px_-18px_rgba(120,60,10,0.55)]">
+                <div className="relative rounded-[30px] bg-white/70 p-3 shadow-[0_24px_50px_-20px_rgba(120,60,10,0.45)] ring-1 ring-[#C89D5C]/40 transition-all duration-500 group-hover:-translate-y-2 group-hover:shadow-[0_34px_60px_-18px_rgba(120,60,10,0.55)]">
                   <Pic car={c} className="h-[190px] rounded-[22px]" />
                   <span className="absolute left-6 top-6 rounded-full bg-[#551A0C] px-3 py-1 text-[9px] font-bold uppercase tracking-widest text-[#DFB574]">{String(i + 1).padStart(2, '0')}</span>
                   <Avail car={c} className="absolute right-6 top-6" />
@@ -336,7 +336,7 @@ function CityHoppers({ cars }: { cars: Car[] }) {
                 </span>
 
                 {/* name plate */}
-                <div className="absolute inset-x-3 bottom-3 z-10 rounded-2xl bg-white/85 px-4 py-3 backdrop-blur-md">
+                <div className="absolute inset-x-3 bottom-3 z-10 rounded-2xl bg-white/85 px-4 py-3">
                   <div className="flex items-end justify-between gap-2">
                     <div className="min-w-0">
                       <div className="text-[9px] font-bold uppercase tracking-[0.2em] text-[#A66B38]">{d.brand}</div>

@@ -104,7 +104,7 @@ export default function Navbar({ navVisibility, siteSettings }: { navVisibility?
         <nav className={`w-full transition-all duration-300 ${
           isTransparent
             ? 'bg-gradient-to-b from-black/70 to-transparent border-transparent'
-            : 'bg-[#551A0C]/95 backdrop-blur-xl border-b border-[#C89D5C]/25 text-white shadow-2xl'
+            : 'bg-[#551A0C]/97 border-b border-[#C89D5C]/25 text-white shadow-2xl'
         }`}>
           <div className="container mx-auto px-4 py-3.5 flex justify-between items-center">
 

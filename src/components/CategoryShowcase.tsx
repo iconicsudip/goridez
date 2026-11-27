@@ -93,7 +93,7 @@ function Stage({ g, className = '' }: { g: Group; className?: string }) {
           unoptimized
         />
       )}
-      <span className="absolute bottom-3 left-3 rounded-full bg-[#551A0C]/90 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-[#DFB574] backdrop-blur">
+      <span className="absolute bottom-3 left-3 rounded-full bg-[#551A0C]/90 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-[#DFB574]">
         {d.full}
       </span>
     </div>
@@ -102,7 +102,7 @@ function Stage({ g, className = '' }: { g: Group; className?: string }) {
 
 function Stat({ icon, value, label }: { icon: React.ReactNode; value: string; label: string }) {
   return (
-    <div className="flex items-center gap-2.5 rounded-2xl border border-white/10 bg-white/[0.06] px-3.5 py-2.5 backdrop-blur">
+    <div className="flex items-center gap-2.5 rounded-2xl border border-white/10 bg-white/[0.06] px-3.5 py-2.5">
       <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#DFB574] text-[#551A0C]">{icon}</span>
       <span>
         <span className="block font-heading text-base font-black leading-none text-white">{value}</span>

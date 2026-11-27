@@ -72,7 +72,7 @@ export function VehicleStage({
   const category = badge ?? (car.category ? car.category.replace(/\bClass\b/gi, '').trim() : 'Royal Tier');
 
   const chipCls =
-    'flex items-center gap-1 rounded-full bg-white/85 px-2 py-1 text-[9px] font-bold uppercase tracking-wide text-[#551A0C] ring-1 ring-[#E7DFD5] backdrop-blur';
+    'flex items-center gap-1 rounded-full bg-white/85 px-2 py-1 text-[9px] font-bold uppercase tracking-wide text-[#551A0C] ring-1 ring-[#E7DFD5]';
 
   return (
     <div className={`relative z-10 overflow-hidden rounded-[20px] bg-[radial-gradient(ellipse_at_50%_35%,#FFFFFF_0%,#F6EEE1_55%,#EBDDC8_100%)] ring-1 ring-[#E7DFD5] ${className}`}>
@@ -106,11 +106,11 @@ export function VehicleStage({
       </div>
 
       {/* Badges */}
-      <span className="absolute left-3 top-3 z-10 rounded-full border border-[#C89D5C]/40 bg-[#551A0C]/90 px-3 py-1 text-[9px] font-bold uppercase tracking-widest text-[#DFB574] shadow-sm backdrop-blur-md">
+      <span className="absolute left-3 top-3 z-10 rounded-full border border-[#C89D5C]/40 bg-[#551A0C]/90 px-3 py-1 text-[9px] font-bold uppercase tracking-widest text-[#DFB574] shadow-sm">
         {category}
       </span>
       <span
-        className={`absolute right-3 top-3 z-10 flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[9px] font-bold uppercase tracking-wider backdrop-blur-md ${
+        className={`absolute right-3 top-3 z-10 flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[9px] font-bold uppercase tracking-wider ${
           available ? 'border-emerald-700/20 bg-white/80 text-emerald-800' : 'border-amber-700/20 bg-white/80 text-amber-800'
         }`}
       >
