@@ -3,8 +3,7 @@
 import { useState, useMemo, useEffect } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { ShieldCheck, MapPin, Navigation, Compass, ChevronDown, Search, X } from 'lucide-react';
-import { DatePicker, ConfigProvider } from 'antd';
-import dayjs from 'dayjs';
+import { DateTimeRangePicker } from '@/components/DateTimePicker';
 import { useBookingStore } from '@/store/useBookingStore';
 import LocationAutocomplete from '@/components/LocationAutocomplete';
 import { calculatePackagePricing, getPackageDurationHours } from '@/lib/utils';
@@ -176,80 +175,29 @@ export default function CarBookingSidebar({ car, packages, cities }: CarBookingS
               </span>
             )}
           </label>
-          <div className="relative flex items-center bg-white border border-gray-200 rounded-xl px-4 py-3.5 w-full">
-            <ConfigProvider
-              theme={{
-                token: {
-                  colorPrimary: '#15803d',
-                  borderRadius: 12,
-                  fontSize: 11,
-                  controlHeight: 40,
-                },
-                components: {
-                  DatePicker: {
-                    cellWidth: 28,
-                    cellHeight: 20,
-                    timeColumnWidth: 48,
-                    timeCellHeight: 22,
-                  },
-                },
+          <div className="relative bg-[#FEFBF8] border border-[#E7DFD5] rounded-xl p-3 w-full">
+            <DateTimeRangePicker
+              startDate={pickupDateTime}
+              endDate={returnDateTime}
+              minDurationHours={12}
+              layout="stacked"
+              compact
+              onChange={(start, end) => {
+                if (start) {
+                  let nextEnd = end;
+                  if (nextEnd) {
+                    const ms = nextEnd.getTime() - start.getTime();
+                    const rawHours = ms / (1000 * 60 * 60);
+                    const snappedHours = rawHours < 18 ? 12 : 24;
+                    nextEnd = new Date(start.getTime() + snappedHours * 60 * 60 * 1000);
+                  } else {
+                    nextEnd = new Date(start.getTime() + 24 * 60 * 60 * 1000);
+                  }
+                  setPickupDateTime(start);
+                  setReturnDateTime(nextEnd);
+                }
               }}
-            >
-              <DatePicker.RangePicker
-                showTime={{ format: 'h:mm a', use12Hours: true, minuteStep: 30 }}
-                format="DD-MM-YYYY - h:mm a"
-                value={[pickupDateTime ? dayjs(pickupDateTime) : null, returnDateTime ? dayjs(returnDateTime) : null]}
-                onChange={(dates) => {
-                  if (dates && dates[0]) {
-                    const start = dates[0].toDate();
-                    let end = dates[1] ? dates[1].toDate() : null;
-                    if (end) {
-                      const ms = end.getTime() - start.getTime();
-                      const rawHours = ms / (1000 * 60 * 60);
-                      const snappedHours = rawHours < 18 ? 12 : 24;
-                      end = new Date(start.getTime() + snappedHours * 60 * 60 * 1000);
-                    } else {
-                      end = new Date(start.getTime() + 24 * 60 * 60 * 1000);
-                    }
-                    setPickupDateTime(start);
-                    setReturnDateTime(end);
-                  }
-                }}
-                variant="borderless"
-                className="w-full text-xs font-semibold text-gray-900 !p-0 cursor-pointer"
-                disabledDate={(current) => current && current < dayjs().startOf('day')}
-                disabledTime={(current, type) => {
-                  if (type === 'start') {
-                    if (current && current.isSame(dayjs(), 'day')) {
-                      const now = dayjs();
-                      return {
-                        disabledHours: () => Array.from({ length: now.hour() }, (_, i) => i),
-                        disabledMinutes: (selectedHour) => {
-                          if (selectedHour === now.hour()) {
-                            return Array.from({ length: now.minute() }, (_, i) => i);
-                          }
-                          return [];
-                        }
-                      };
-                    }
-                  } else if (type === 'end') {
-                    if (current && pickupDateTime && current.isSame(dayjs(pickupDateTime), 'day')) {
-                      const p = dayjs(pickupDateTime);
-                      return {
-                        disabledHours: () => Array.from({ length: p.hour() }, (_, i) => i),
-                        disabledMinutes: (selectedHour) => {
-                          if (selectedHour === p.hour()) {
-                            return Array.from({ length: p.minute() }, (_, i) => i);
-                          }
-                          return [];
-                        }
-                      };
-                    }
-                  }
-                  return {};
-                }}
-              />
-            </ConfigProvider>
+            />
           </div>
         </div>
 

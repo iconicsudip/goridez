@@ -100,8 +100,8 @@ export default function SelfDriveList({
                 mainImage={car.image}
                 galleryJson={car.gallery}
                 alt={`${car.make} ${car.model}`}
-                slideClassName="mix-blend-multiply"
-                imageClassName="object-contain w-full h-full group-hover:scale-105 transition-transform duration-700"
+                cutout
+                imageClassName="object-contain w-full h-full drop-shadow-[0_14px_18px_rgba(0,0,0,0.7)] group-hover:scale-105 transition-transform duration-700"
               />
             </Link>
           ),
@@ -110,10 +110,10 @@ export default function SelfDriveList({
         maxFeatures={horizontal ? 6 : 3}
         extra={
           <div className="mb-3 flex flex-wrap gap-1.5">
-            <span className="flex items-center gap-1 rounded-full border border-[#C89D5C]/35 bg-[#FAF6F0] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-[#551A0C]">
+            <span className="flex items-center gap-1 rounded-full border border-[#C89D5C]/30 bg-[#140502]/80 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-[#DFB574]">
               <ShieldCheck size={11} className="text-[#C89D5C]" /> Comprehensive Insurance
             </span>
-            <span className="flex items-center gap-1 rounded-full border border-[#C89D5C]/35 bg-[#FAF6F0] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-[#551A0C]">
+            <span className="flex items-center gap-1 rounded-full border border-[#C89D5C]/30 bg-[#140502]/80 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-[#DFB574]">
               <CheckCircle size={11} className="text-[#C89D5C]" /> GPS Monitored &amp; SOS
             </span>
           </div>

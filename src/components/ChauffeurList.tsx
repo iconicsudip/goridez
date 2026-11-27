@@ -53,8 +53,8 @@ export default function ChauffeurList({ initialCars, pickupDate, returnDate }: {
                 showServiceChips: false,
                 unavailableLabel: 'Reserved',
                 chips: (
-                  <span className="flex items-center gap-1 rounded-full bg-white/85 px-2 py-1 text-[9px] font-bold uppercase tracking-wide text-[#551A0C] ring-1 ring-[#E7DFD5] backdrop-blur">
-                    <ShieldCheck size={10} className="text-[#C89D5C]" /> Uniformed chauffeur
+                  <span className="flex items-center gap-1 rounded-full bg-[#170501]/85 px-2.5 py-1 text-[9px] font-bold uppercase tracking-wide text-[#FAF6F0] ring-1 ring-[#C89D5C]/35 backdrop-blur-xs">
+                    <ShieldCheck size={10} className="text-[#DFB574]" /> Uniformed chauffeur
                   </span>
                 ),
                 cityName: car.city?.name ? `${car.city.name} Hub` : undefined,

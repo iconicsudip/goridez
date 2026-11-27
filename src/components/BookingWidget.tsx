@@ -7,8 +7,7 @@ import { useBookingStore } from '@/store/useBookingStore';
 import { searchLocation, OSMLocation } from '@/lib/osm';
 import AirportLocalitySearch, { AIRPORT_ZONE_ID } from '@/components/AirportLocalitySearch';
 import LocationField from '@/components/LocationField';
-import { DatePicker, ConfigProvider } from 'antd';
-import dayjs from 'dayjs';
+import { DateTimePicker, DateTimeRangePicker } from '@/components/DateTimePicker';
 
 type MainTab = 'SELF DRIVE' | 'TAXI';
 type SubTab = 'ROUND TRIP' | 'AIRPORT TRANSFER';
@@ -346,113 +345,41 @@ export default function BookingWidget({
 
             {/* ── Travel Date(s) ───────────────────────────────────────── */}
             <div className={`bg-[#FEFBF8] border border-[#E7DFD5] hover:border-[#C89D5C] focus-within:border-[#C89D5C] focus-within:ring-2 focus-within:ring-[#C89D5C]/20 transition-all rounded-2xl flex flex-col shadow-xs group ${dateSpansTwo ? 'p-3.5 md:col-span-2' : 'p-3.5'}`}>
-              <label className="text-[10px] text-[#8C6D53] mb-1.5 font-bold uppercase tracking-[0.2em] select-none">
-                {isAirportTransfer ? 'Transfer Date & Time (Required)' : 'Travel Date Range (Required)'}
+              <label className="text-[10px] text-[#8C6D53] mb-2 font-bold uppercase tracking-[0.2em] select-none flex items-center gap-1.5">
+                <Calendar size={12} className="text-[#C89D5C]" />
+                {isAirportTransfer ? 'Transfer Date & Time (Required)' : 'Travel Date & Time (Required)'}
               </label>
-              <div className="flex items-center gap-2.5 text-[#250903] w-full">
-                <div className="w-8 h-8 rounded-lg bg-[#FAF6F0] border border-[#E7DFD5] flex items-center justify-center text-[#C89D5C] shrink-0 group-focus-within:border-[#C89D5C]/70 group-focus-within:bg-[#551A0C]/5 transition-colors">
-                  <Calendar size={15} />
-                </div>
-                <ConfigProvider
-                  theme={{
-                    token: {
-                      colorPrimary: '#551A0C',
-                      borderRadius: 10,
-                      fontSize: 13,
-                    },
-                    components: {
-                      DatePicker: {
-                        cellWidth: 32,
-                        cellHeight: 22,
-                        timeColumnWidth: 50,
-                        timeCellHeight: 22,
-                      },
-                    },
+              {isAirportTransfer ? (
+                <DateTimePicker
+                  value={pickupDate}
+                  onChange={(date) => handlePickupDateChange(date)}
+                  datePlaceholder="Transfer Date"
+                  timePlaceholder="Transfer Time"
+                  allowClear
+                />
+              ) : (
+                <DateTimeRangePicker
+                  startDate={pickupDate}
+                  endDate={returnDate}
+                  minDurationHours={12}
+                  layout={dateSpansTwo ? 'inline' : 'stacked'}
+                  compact={!dateSpansTwo}
+                  allowClear
+                  onChange={(start, end) => {
+                    if (start) {
+                      let nextEnd = end ?? new Date(start.getTime() + 12 * 60 * 60 * 1000);
+                      if ((nextEnd.getTime() - start.getTime()) < 12 * 60 * 60 * 1000) {
+                        nextEnd = new Date(start.getTime() + 12 * 60 * 60 * 1000);
+                      }
+                      handlePickupDateChange(start);
+                      handleReturnDateChange(nextEnd);
+                    } else {
+                      handlePickupDateChange(null);
+                      handleReturnDateChange(null);
+                    }
                   }}
-                >
-                  {isAirportTransfer ? (
-                    <DatePicker
-                      showTime={{ format: 'h:mm a', use12Hours: true, minuteStep: 30 }}
-                      format="DD MMM, h:mm a"
-                      value={pickupDate ? dayjs(pickupDate) : null}
-                      onChange={(date) => handlePickupDateChange(date ? date.toDate() : null)}
-                      placeholder="Transfer Date & Time"
-                      variant="borderless"
-                      className="w-full text-sm font-bold cursor-pointer text-[#250903] !p-0"
-                      disabledDate={(current) => current && current < dayjs().startOf('day')}
-                      disabledTime={(current) => {
-                        if (current && current.isSame(dayjs(), 'day')) {
-                          const now = dayjs();
-                          return {
-                            disabledHours: () => Array.from({ length: now.hour() }, (_, i) => i),
-                            disabledMinutes: (selectedHour) => {
-                              if (selectedHour === now.hour()) {
-                                return Array.from({ length: now.minute() }, (_, i) => i);
-                              }
-                              return [];
-                            }
-                          };
-                        }
-                        return {};
-                      }}
-                    />
-                  ) : (
-                  <DatePicker.RangePicker
-                    showTime={{ format: 'h:mm a', use12Hours: true, minuteStep: 30 }}
-                    format="DD MMM, h:mm a"
-                    value={[pickupDate ? dayjs(pickupDate) : null, returnDate ? dayjs(returnDate) : null]}
-                    onChange={(dates) => {
-                      if (dates && dates[0]) {
-                        const start = dates[0].toDate();
-                        let end = dates[1] ? dates[1].toDate() : new Date(start.getTime() + 12 * 60 * 60 * 1000);
-                        if ((end.getTime() - start.getTime()) < 12 * 60 * 60 * 1000) {
-                          end = new Date(start.getTime() + 12 * 60 * 60 * 1000);
-                        }
-                        handlePickupDateChange(start);
-                        handleReturnDateChange(end);
-                      } else {
-                        handlePickupDateChange(null);
-                        handleReturnDateChange(null);
-                      }
-                    }}
-                    placeholder={['Pickup Date & Time', 'Return Date & Time']}
-                    variant="borderless"
-                    className="w-full text-sm font-bold cursor-pointer text-[#250903] !p-0"
-                    disabledDate={(current) => current && current < dayjs().startOf('day')}
-                    disabledTime={(current, type) => {
-                      if (type === 'start') {
-                        if (current && current.isSame(dayjs(), 'day')) {
-                          const now = dayjs();
-                          return {
-                            disabledHours: () => Array.from({ length: now.hour() }, (_, i) => i),
-                            disabledMinutes: (selectedHour) => {
-                              if (selectedHour === now.hour()) {
-                                return Array.from({ length: now.minute() }, (_, i) => i);
-                              }
-                              return [];
-                            }
-                          };
-                        }
-                      } else if (type === 'end') {
-                        if (current && pickupDate && current.isSame(dayjs(pickupDate), 'day')) {
-                          const p = dayjs(pickupDate);
-                          return {
-                            disabledHours: () => Array.from({ length: p.hour() }, (_, i) => i),
-                            disabledMinutes: (selectedHour) => {
-                              if (selectedHour === p.hour()) {
-                                return Array.from({ length: p.minute() }, (_, i) => i);
-                              }
-                              return [];
-                            }
-                          };
-                        }
-                      }
-                      return {};
-                    }}
-                  />
-                  )}
-                </ConfigProvider>
-              </div>
+                />
+              )}
             </div>
 
           </div>

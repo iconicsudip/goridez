@@ -7,8 +7,7 @@ import { ArrowDownUp, MapPin, Calendar, Briefcase, Loader2, Map as MapIcon, Slid
 import dynamic from 'next/dynamic';
 
 const RouteMap = dynamic(() => import('@/components/RouteMap'), { ssr: false, loading: () => <div className="w-full h-64 bg-gray-100 rounded-2xl animate-pulse flex items-center justify-center text-gray-400 font-mono text-[10px] uppercase tracking-widest">Loading Map...</div> });
-import { DatePicker, ConfigProvider } from 'antd';
-import dayjs from 'dayjs';
+import { DateTimePicker, DateTimeRangePicker } from '@/components/DateTimePicker';
 import Image from 'next/image';
 import Link from 'next/link';
 import LocationAutocomplete from '@/components/LocationAutocomplete';
@@ -530,114 +529,45 @@ export default function TaxiClient({ initialCars, initialCities, taxiSettings, a
             <label className="block text-[9px] text-[#8C6D53] font-bold uppercase tracking-[0.2em] mb-2 font-serif">
               {bookingMode === 'ROUND_TRIP' ? 'Travel Date Range (Required)' : bookingMode === 'AIRPORT_TRANSFER' ? 'Transfer Date' : 'Travel Date Range'}
             </label>
-            <div id="taxi-dates-config" className="relative w-full rounded-xl transition-all duration-300">
-              <ConfigProvider
-                theme={{
-                  token: {
-                    colorPrimary: '#551A0C',
-                    borderRadius: 12,
-                    fontSize: 11,
-                    controlHeight: 52,
-                  },
-                  components: {
-                    DatePicker: {
-                      cellWidth: 28,
-                      cellHeight: 20,
-                      timeColumnWidth: 48,
-                      timeCellHeight: 22,
-                    },
-                  },
-                }}
-              >
-                {bookingMode === 'AIRPORT_TRANSFER' ? (
-                  <DatePicker
-                    showTime={{ format: 'h:mm a', use12Hours: true, minuteStep: 30 }}
-                    format="DD/MM/YYYY - h:mm a"
-                    value={pickupDate ? dayjs(pickupDate) : null}
-                    onChange={(date) => {
-                      if (date) {
-                        const start = date.toDate();
-                        setPickupDate(start);
-                        setReturnDate(null);
-                        updateSession({ pickupDate: start.toISOString(), returnDate: null });
+            <div id="taxi-dates-config" className="relative w-full rounded-xl bg-[#FEFBF8] border border-[#E7DFD5] p-3 transition-all duration-300">
+              {bookingMode === 'AIRPORT_TRANSFER' ? (
+                <DateTimePicker
+                  value={pickupDate}
+                  compact
+                  onChange={(date) => {
+                    if (date) {
+                      setPickupDate(date);
+                      setReturnDate(null);
+                      updateSession({ pickupDate: date.toISOString(), returnDate: null });
+                    }
+                  }}
+                />
+              ) : (
+                <DateTimeRangePicker
+                  startDate={pickupDate}
+                  endDate={returnDate}
+                  minDurationHours={12}
+                  layout="stacked"
+                  compact
+                  onChange={(start, end) => {
+                    if (start) {
+                      let nextEnd = end;
+                      if (nextEnd && (nextEnd.getTime() - start.getTime()) < 12 * 60 * 60 * 1000) {
+                        nextEnd = new Date(start.getTime() + 12 * 60 * 60 * 1000);
                       }
-                    }}
-                    className="w-full bg-white border border-gray-200 rounded-xl pl-10 pr-4 py-5 text-[11px] outline-none cursor-pointer font-medium"
-                    disabledDate={(current) => current && current < dayjs().startOf('day')}
-                    disabledTime={(current) => {
-                      if (current && current.isSame(dayjs(), 'day')) {
-                        const now = dayjs();
-                        return {
-                          disabledHours: () => Array.from({ length: now.hour() }, (_, i) => i),
-                          disabledMinutes: (selectedHour) => {
-                            if (selectedHour === now.hour()) {
-                              return Array.from({ length: now.minute() }, (_, i) => i);
-                            }
-                            return [];
-                          }
-                        };
-                      }
-                      return {};
-                    }}
-                  />
-                ) : (
-                  <DatePicker.RangePicker
-                    showTime={{ format: 'h:mm a', use12Hours: true, minuteStep: 30 }}
-                    format="DD/MM/YYYY - h:mm a"
-                    value={[pickupDate ? dayjs(pickupDate) : null, returnDate ? dayjs(returnDate) : null]}
-                    onChange={(dates) => {
-                      if (dates && dates[0]) {
-                        const start = dates[0].toDate();
-                        let end = dates[1] ? dates[1].toDate() : null;
-                        if (end && (end.getTime() - start.getTime()) < 12 * 60 * 60 * 1000) {
-                          end = new Date(start.getTime() + 12 * 60 * 60 * 1000);
-                        }
-                        setPickupDate(start);
-                        setReturnDate(end);
-                        updateSession({
-                          pickupDate: start.toISOString(),
-                          returnDate: end ? end.toISOString() : null
-                        });
-                      } else {
-                        setReturnDate(null);
-                        updateSession({ returnDate: null });
-                      }
-                    }}
-                    className="w-full bg-white border border-gray-200 rounded-xl pl-10 pr-4 py-5 text-[11px] outline-none cursor-pointer font-medium"
-                    disabledDate={(current) => current && current < dayjs().startOf('day')}
-                    disabledTime={(current, type) => {
-                      if (type === 'start') {
-                        if (current && current.isSame(dayjs(), 'day')) {
-                          const now = dayjs();
-                          return {
-                            disabledHours: () => Array.from({ length: now.hour() }, (_, i) => i),
-                            disabledMinutes: (selectedHour) => {
-                              if (selectedHour === now.hour()) {
-                                return Array.from({ length: now.minute() }, (_, i) => i);
-                              }
-                              return [];
-                            }
-                          };
-                        }
-                      } else if (type === 'end') {
-                        if (current && pickupDate && current.isSame(dayjs(pickupDate), 'day')) {
-                          const p = dayjs(pickupDate);
-                          return {
-                            disabledHours: () => Array.from({ length: p.hour() }, (_, i) => i),
-                            disabledMinutes: (selectedHour) => {
-                              if (selectedHour === p.hour()) {
-                                return Array.from({ length: p.minute() }, (_, i) => i);
-                              }
-                              return [];
-                            }
-                          };
-                        }
-                      }
-                      return {};
-                    }}
-                  />
-                )}
-              </ConfigProvider>
+                      setPickupDate(start);
+                      setReturnDate(nextEnd);
+                      updateSession({
+                        pickupDate: start.toISOString(),
+                        returnDate: nextEnd ? nextEnd.toISOString() : null
+                      });
+                    } else {
+                      setReturnDate(null);
+                      updateSession({ returnDate: null });
+                    }
+                  }}
+                />
+              )}
             </div>
           </div>
         </div>
@@ -931,8 +861,8 @@ export default function TaxiClient({ initialCars, initialCities, taxiSettings, a
                             unavailableLabel="Booked"
                             className="h-[215px] lg:h-full lg:min-h-[250px]"
                             chips={
-                              <span className="flex items-center gap-1 rounded-full bg-white/85 px-2 py-1 text-[9px] font-bold uppercase tracking-wide text-[#551A0C] ring-1 ring-[#E7DFD5] backdrop-blur">
-                                <ShieldCheck size={10} className="text-[#C89D5C]" /> Uniformed chauffeur
+                              <span className="flex items-center gap-1 rounded-full bg-[#170501]/85 px-2.5 py-1 text-[9px] font-bold uppercase tracking-wide text-[#FAF6F0] ring-1 ring-[#C89D5C]/35 backdrop-blur-xs">
+                                <ShieldCheck size={10} className="text-[#DFB574]" /> Uniformed chauffeur
                               </span>
                             }
                             imageSlot={
@@ -941,8 +871,8 @@ export default function TaxiClient({ initialCars, initialCities, taxiSettings, a
                                   mainImage={car.image || '/placeholder-car.png'}
                                   galleryJson={car.gallery}
                                   alt={getCarDisplay(car).full}
-                                  slideClassName="mix-blend-multiply"
-                                  imageClassName="object-contain w-full h-full group-hover:scale-105 transition-transform duration-500"
+                                  cutout
+                                  imageClassName="object-contain w-full h-full drop-shadow-[0_14px_18px_rgba(0,0,0,0.7)] group-hover:scale-105 transition-transform duration-500"
                                   dotsClassName="bottom-1.5 left-1/2 -translate-x-1/2"
                                 />
                               </Link>
@@ -1245,8 +1175,8 @@ export default function TaxiClient({ initialCars, initialCities, taxiSettings, a
                           unavailableLabel="Booked"
                           className="h-[215px] lg:h-full lg:min-h-[250px]"
                           chips={
-                            <span className="flex items-center gap-1 rounded-full bg-white/85 px-2 py-1 text-[9px] font-bold uppercase tracking-wide text-[#551A0C] ring-1 ring-[#E7DFD5] backdrop-blur">
-                              <ShieldCheck size={10} className="text-[#C89D5C]" /> Airport transfer
+                            <span className="flex items-center gap-1 rounded-full bg-[#170501]/85 px-2.5 py-1 text-[9px] font-bold uppercase tracking-wide text-[#FAF6F0] ring-1 ring-[#C89D5C]/35 backdrop-blur-xs">
+                              <ShieldCheck size={10} className="text-[#DFB574]" /> Airport transfer
                             </span>
                           }
                           imageSlot={
@@ -1255,8 +1185,8 @@ export default function TaxiClient({ initialCars, initialCities, taxiSettings, a
                                 mainImage={car.image || '/placeholder-car.png'}
                                 galleryJson={car.gallery}
                                 alt={getCarDisplay(car).full}
-                                slideClassName="mix-blend-multiply"
-                                  imageClassName="object-contain w-full h-full group-hover:scale-105 transition-transform duration-500"
+                                cutout
+                                imageClassName="object-contain w-full h-full drop-shadow-[0_14px_18px_rgba(0,0,0,0.7)] group-hover:scale-105 transition-transform duration-500"
                                 dotsClassName="bottom-1.5 left-1/2 -translate-x-1/2"
                               />
                             </Link>

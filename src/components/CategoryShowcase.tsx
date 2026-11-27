@@ -13,6 +13,7 @@ import { ArrowRight, ArrowUpRight, Mountain, CarFront, Car, Crown, Bus, Users, G
 import FloatingBackdrop from '@/components/FloatingBackdrop';
 import AutoCarousel from '@/components/AutoCarousel';
 import { getCarDisplay } from '@/lib/utils';
+import { toCutoutUrl } from '@/lib/cutoutUrl';
 import { getCarPricing, inr } from '@/components/VehicleCard';
 
 type Meta = { icon: React.ComponentType<{ size?: number; className?: string }>; tagline: string };
@@ -75,25 +76,25 @@ function buildGroups(cars: any[]): Group[] {
     .slice(0, 6);
 }
 
-/** Light "stage" with the lead car (multiply blend drops the photo's white background). */
+/** Dark luxury studio stage with transparent cutout car image. */
 function Stage({ g, className = '' }: { g: Group; className?: string }) {
   const d = getCarDisplay(g.lead);
   return (
-    <div className={`relative overflow-hidden rounded-[22px] bg-[radial-gradient(ellipse_at_50%_35%,#FFFFFF_0%,#F6EEE1_55%,#E9D9C0_100%)] ring-1 ring-[#DFB574]/40 ${className}`}>
-      <span aria-hidden className="absolute left-1/2 top-[46%] h-[240px] w-[240px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(223,181,116,0.42)_0%,rgba(223,181,116,0.10)_60%,transparent_72%)]" />
-      <span aria-hidden className="absolute left-1/2 top-[46%] h-[300px] w-[300px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-dashed border-[#C89D5C]/40 animate-[spin_50s_linear_infinite] motion-reduce:animate-none" />
-      <span aria-hidden className="absolute bottom-5 left-1/2 h-3 w-[55%] -translate-x-1/2 rounded-[50%] bg-[#250903]/30 blur-md" />
+    <div className={`relative overflow-hidden rounded-[22px] bg-[radial-gradient(ellipse_at_50%_42%,#3E170D_0%,#220B05_56%,#110401_100%)] ring-1 ring-[#C89D5C]/35 ${className}`}>
+      <span aria-hidden className="absolute left-1/2 top-[46%] h-[240px] w-[240px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(223,181,116,0.28)_0%,rgba(200,157,92,0.08)_58%,transparent_74%)]" />
+      <span aria-hidden className="absolute left-1/2 top-[46%] h-[300px] w-[300px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-dashed border-[#C89D5C]/35 animate-[spin_50s_linear_infinite] motion-reduce:animate-none" />
+      <span aria-hidden className="absolute bottom-5 left-1/2 h-3 w-[55%] -translate-x-1/2 rounded-[50%] bg-black/75 blur-md" />
       {g.lead?.image && (
         <Image
-          src={g.lead.image}
+          src={toCutoutUrl(g.lead.image)}
           alt={d.full}
           fill
           sizes="(max-width: 1024px) 85vw, 540px"
-          className="scale-[1.3] object-contain px-4 pt-4 pb-9 mix-blend-multiply transition-transform duration-700 group-hover/panel:scale-[1.38]"
+          className="scale-[1.3] object-contain px-4 pt-4 pb-9 drop-shadow-[0_14px_20px_rgba(0,0,0,0.75)] transition-transform duration-700 group-hover/panel:scale-[1.38]"
           unoptimized
         />
       )}
-      <span className="absolute bottom-3 left-3 rounded-full bg-[#551A0C]/90 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-[#DFB574]">
+      <span className="absolute bottom-3 left-3 rounded-full border border-[#C89D5C]/45 bg-[#120401]/85 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-[#DFB574] backdrop-blur-xs">
         {d.full}
       </span>
     </div>

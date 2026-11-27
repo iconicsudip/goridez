@@ -92,8 +92,8 @@ export default function CitiesClient({ initialCities, initialCars, initialVillas
       stage={{
         showServiceChips: false,
         chips: (
-          <span className="flex items-center gap-1 rounded-full bg-white/85 px-2 py-1 text-[9px] font-bold uppercase tracking-wide text-[#551A0C] ring-1 ring-[#E7DFD5] backdrop-blur">
-            {driver ? <UserRound size={10} className="text-[#C89D5C]" /> : <KeyRound size={10} className="text-[#C89D5C]" />}
+          <span className="flex items-center gap-1 rounded-full bg-[#170501]/85 px-2.5 py-1 text-[9px] font-bold uppercase tracking-wide text-[#FAF6F0] ring-1 ring-[#C89D5C]/35 backdrop-blur-xs">
+            {driver ? <UserRound size={10} className="text-[#DFB574]" /> : <KeyRound size={10} className="text-[#DFB574]" />}
             {driver ? 'With driver' : 'Self-drive'}
           </span>
         ),

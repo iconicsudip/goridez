@@ -4,25 +4,9 @@ import { useState, useMemo, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Sparkles, Calendar, SlidersHorizontal, X, LayoutGrid, List, Search, Shield, Award, Clock, MapPin, RotateCcw, CheckCircle2 } from 'lucide-react';
 import SelfDriveList from '@/components/SelfDriveList';
-import { DatePicker, ConfigProvider } from 'antd';
+import { DateTimeRangePicker } from '@/components/DateTimePicker';
 import dayjs from 'dayjs';
 import { useBookingStore } from '@/store/useBookingStore';
-
-const DATE_PICKER_THEME = {
-  token: {
-    colorPrimary: '#551A0C',
-    borderRadius: 10,
-    fontSize: 12,
-  },
-  components: {
-    DatePicker: {
-      cellWidth: 32,
-      cellHeight: 24,
-      timeColumnWidth: 54,
-      timeCellHeight: 24,
-    },
-  },
-};
 
 export default function SelfDriveClient({ initialCars, initialCities }: { initialCars: any[], initialCities: any[] }) {
   const router = useRouter();
@@ -196,61 +180,56 @@ export default function SelfDriveClient({ initialCars, initialCities }: { initia
       {/* Date Range Selector */}
       <div className="space-y-5">
         <div>
-          <label className="block text-[10px] text-[#8C6D53] font-bold uppercase tracking-[0.2em] mb-2.5">
+          <label className="block text-[10px] text-[#DFB574]/85 font-bold uppercase tracking-[0.2em] mb-2.5">
             Travel Schedule (Required)
           </label>
-          <div className="relative flex items-center bg-[#FEFBF8] border border-[#E7DFD5] rounded-xl px-3 py-3 w-full shadow-xs">
-            <Calendar className="text-[#C89D5C] mr-2 shrink-0" size={16} />
-            <ConfigProvider theme={DATE_PICKER_THEME}>
-              <DatePicker.RangePicker
-                showTime={{ format: 'h:mm a', use12Hours: true, minuteStep: 30 }}
-                format="DD/MM/YYYY - h:mm a"
-                value={[pickupDate ? dayjs(pickupDate) : null, returnDate ? dayjs(returnDate) : null]}
-                onChange={(dates) => {
-                  if (dates && dates[0]) {
-                    const start = dates[0].toDate();
-                    let end = dates[1] ? dates[1].toDate() : new Date(start.getTime() + 12 * 60 * 60 * 1000);
-                    if ((end.getTime() - start.getTime()) < 12 * 60 * 60 * 1000) {
-                      end = new Date(start.getTime() + 12 * 60 * 60 * 1000);
-                    }
-                    setPickupDate(start);
-                    setReturnDate(end);
-                    updateSession({
-                      pickupDate: start.toISOString(),
-                      returnDate: end.toISOString()
-                    });
-                  } else {
-                    setReturnDate(null);
-                    updateSession({ returnDate: null });
+          <div className="relative bg-[#170501]/70 border border-[#C89D5C]/30 rounded-xl p-3 w-full">
+            <DateTimeRangePicker
+              startDate={pickupDate}
+              endDate={returnDate}
+              minDurationHours={12}
+              layout="stacked"
+              compact
+              theme="dark"
+              onChange={(start, end) => {
+                if (start) {
+                  let nextEnd = end ?? new Date(start.getTime() + 12 * 60 * 60 * 1000);
+                  if ((nextEnd.getTime() - start.getTime()) < 12 * 60 * 60 * 1000) {
+                    nextEnd = new Date(start.getTime() + 12 * 60 * 60 * 1000);
                   }
-                }}
-                placeholder={['Pickup Date & Time', 'Return Date & Time']}
-                variant="borderless"
-                className="w-full text-xs font-semibold cursor-pointer text-[#250903] !p-0"
-                disabledDate={(current) => current && current < dayjs().startOf('day')}
-              />
-            </ConfigProvider>
+                  setPickupDate(start);
+                  setReturnDate(nextEnd);
+                  updateSession({
+                    pickupDate: start.toISOString(),
+                    returnDate: nextEnd.toISOString()
+                  });
+                } else {
+                  setReturnDate(null);
+                  updateSession({ returnDate: null });
+                }
+              }}
+            />
           </div>
         </div>
 
         {/* Model Search */}
         <div>
-          <label className="block text-[10px] text-[#8C6D53] font-bold uppercase tracking-[0.2em] mb-2.5">
+          <label className="block text-[10px] text-[#DFB574]/85 font-bold uppercase tracking-[0.2em] mb-2.5">
             Search Model or Brand
           </label>
           <div className="relative flex items-center">
-            <Search className="absolute left-3 text-[#8C6D53]" size={15} />
+            <Search className="absolute left-3 text-[#C89D5C]" size={15} />
             <input
               type="text"
               placeholder="e.g. Swift, Fortuner, Thar, Scorpio..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full bg-[#FEFBF8] border border-[#E7DFD5] rounded-xl pl-9 pr-8 py-2.5 text-xs text-[#250903] outline-none focus:border-[#C89D5C] placeholder:text-[#8C6D53]/50 shadow-xs"
+              className="w-full bg-[#170501]/80 border border-[#C89D5C]/30 rounded-xl pl-9 pr-8 py-2.5 text-xs text-[#FAF6F0] outline-none focus:border-[#DFB574] placeholder:text-[#FAF6F0]/40"
             />
             {search && (
               <button
                 onClick={() => setSearch('')}
-                className="absolute right-3 text-xs text-[#8C6D53] hover:text-[#551A0C] cursor-pointer"
+                className="absolute right-3 text-xs text-[#C89D5C] hover:text-[#DFB574] cursor-pointer"
               >
                 ✕
               </button>
@@ -260,7 +239,7 @@ export default function SelfDriveClient({ initialCars, initialCities }: { initia
 
         {/* City Filter */}
         <div>
-          <label className="block text-[10px] text-[#8C6D53] font-bold uppercase tracking-[0.2em] mb-2.5">
+          <label className="block text-[10px] text-[#DFB574]/85 font-bold uppercase tracking-[0.2em] mb-2.5">
             Hub City Coverage
           </label>
           <div className="flex flex-wrap gap-1.5 max-h-44 overflow-y-auto pr-1">
@@ -268,8 +247,8 @@ export default function SelfDriveClient({ initialCars, initialCities }: { initia
               onClick={() => setSelectedCityIds([])}
               className={`px-3 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-wider transition-all border cursor-pointer ${
                 selectedCityIds.length === 0
-                  ? 'bg-[#551A0C] border-[#551A0C] text-[#DFB574] shadow-xs'
-                  : 'bg-[#FAF6F0] border-[#E7DFD5] text-[#551A0C]/70 hover:border-[#C89D5C] hover:text-[#551A0C]'
+                  ? 'bg-gradient-to-r from-[#DFB574] to-[#C89D5C] border-[#DFB574] text-[#250903] shadow-xs'
+                  : 'bg-[#170501]/70 border-[#C89D5C]/30 text-[#FAF6F0]/80 hover:border-[#DFB574]/70 hover:text-white'
               }`}
             >
               All Hubs
@@ -282,8 +261,8 @@ export default function SelfDriveClient({ initialCars, initialCities }: { initia
                   onClick={() => toggleCity(c.id)}
                   className={`px-3 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-wider transition-all border cursor-pointer ${
                     isSelected
-                      ? 'bg-[#551A0C] border-[#551A0C] text-[#DFB574] shadow-xs'
-                      : 'bg-[#FAF6F0] border-[#E7DFD5] text-[#551A0C]/70 hover:border-[#C89D5C] hover:text-[#551A0C]'
+                      ? 'bg-gradient-to-r from-[#DFB574] to-[#C89D5C] border-[#DFB574] text-[#250903] shadow-xs'
+                      : 'bg-[#170501]/70 border-[#C89D5C]/30 text-[#FAF6F0]/80 hover:border-[#DFB574]/70 hover:text-white'
                   }`}
                 >
                   {c.name}
@@ -295,7 +274,7 @@ export default function SelfDriveClient({ initialCars, initialCities }: { initia
 
         {/* Category Filter */}
         <div>
-          <label className="block text-[10px] text-[#8C6D53] font-bold uppercase tracking-[0.2em] mb-2.5">
+          <label className="block text-[10px] text-[#DFB574]/85 font-bold uppercase tracking-[0.2em] mb-2.5">
             Vehicle Class
           </label>
           <div className="flex flex-wrap gap-1.5">
@@ -305,8 +284,8 @@ export default function SelfDriveClient({ initialCars, initialCities }: { initia
                 onClick={() => setCategory(c)}
                 className={`px-3 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-wider transition-all border cursor-pointer ${
                   category === c
-                    ? 'bg-[#551A0C] border-[#551A0C] text-[#DFB574] shadow-xs'
-                    : 'bg-[#FAF6F0] border-[#E7DFD5] text-[#551A0C]/70 hover:border-[#C89D5C] hover:text-[#551A0C]'
+                    ? 'bg-gradient-to-r from-[#DFB574] to-[#C89D5C] border-[#DFB574] text-[#250903] shadow-xs'
+                    : 'bg-[#170501]/70 border-[#C89D5C]/30 text-[#FAF6F0]/80 hover:border-[#DFB574]/70 hover:text-white'
                 }`}
               >
                 {c === 'All' ? 'All Classes' : c}
@@ -317,44 +296,44 @@ export default function SelfDriveClient({ initialCars, initialCities }: { initia
 
         {/* Transmission Filter */}
         <div>
-          <label className="block text-[10px] text-[#8C6D53] font-bold uppercase tracking-[0.2em] mb-2.5">
+          <label className="block text-[10px] text-[#DFB574]/85 font-bold uppercase tracking-[0.2em] mb-2.5">
             Transmission
           </label>
           <select
             value={transmission}
             onChange={(e) => setTransmission(e.target.value)}
-            className="w-full bg-[#FEFBF8] border border-[#E7DFD5] rounded-xl px-4 py-2.5 text-xs text-[#250903] outline-none focus:border-[#C89D5C] shadow-xs cursor-pointer"
+            className="w-full bg-[#170501]/80 border border-[#C89D5C]/30 rounded-xl px-4 py-2.5 text-xs text-[#FAF6F0] outline-none focus:border-[#DFB574] cursor-pointer"
           >
-            <option value="Any Transmission">Any Transmission</option>
+            <option value="Any Transmission" className="bg-[#250903] text-[#FAF6F0]">Any Transmission</option>
             {availableTransmissions.map(t => (
-              <option key={t} value={t}>{t}</option>
+              <option key={t} value={t} className="bg-[#250903] text-[#FAF6F0]">{t}</option>
             ))}
           </select>
         </div>
 
         {/* Fuel Filter */}
         <div>
-          <label className="block text-[10px] text-[#8C6D53] font-bold uppercase tracking-[0.2em] mb-2.5">
+          <label className="block text-[10px] text-[#DFB574]/85 font-bold uppercase tracking-[0.2em] mb-2.5">
             Fuel Propulsion
           </label>
           <select
             value={fuelType}
             onChange={(e) => setFuelType(e.target.value)}
-            className="w-full bg-[#FEFBF8] border border-[#E7DFD5] rounded-xl px-4 py-2.5 text-xs text-[#250903] outline-none focus:border-[#C89D5C] shadow-xs cursor-pointer"
+            className="w-full bg-[#170501]/80 border border-[#C89D5C]/30 rounded-xl px-4 py-2.5 text-xs text-[#FAF6F0] outline-none focus:border-[#DFB574] cursor-pointer"
           >
-            <option value="Any Fuel Type">Any Fuel Type</option>
+            <option value="Any Fuel Type" className="bg-[#250903] text-[#FAF6F0]">Any Fuel Type</option>
             {availableFuelTypes.map(f => (
-              <option key={f} value={f}>{f}</option>
+              <option key={f} value={f} className="bg-[#250903] text-[#FAF6F0]">{f}</option>
             ))}
           </select>
         </div>
 
         {/* Escrow Guarantee Note */}
-        <div className="pt-4 border-t border-[#E7DFD5]">
-          <div className="flex items-start gap-2.5 text-[#C89D5C] text-xs bg-[#FAF6F0] p-3.5 rounded-xl border border-[#C89D5C]/30">
+        <div className="pt-4 border-t border-[#C89D5C]/20">
+          <div className="flex items-start gap-2.5 text-[#DFB574] text-xs bg-[#170501]/80 p-3.5 rounded-xl border border-[#C89D5C]/30">
             <Shield size={18} className="shrink-0 mt-0.5 text-[#DFB574]" />
-            <p className="text-[#8C6D53] leading-relaxed text-[11px]">
-              <strong className="text-[#551A0C] font-semibold block mb-0.5">100% Refundable Security Escrow.</strong>
+            <p className="text-[#FAF6F0]/75 leading-relaxed text-[11px]">
+              <strong className="text-[#DFB574] font-semibold block mb-0.5">100% Refundable Security Escrow.</strong>
               All deposits are strictly held in escrow and returned promptly once vehicle is returned in good order.
             </p>
           </div>
@@ -528,16 +507,16 @@ export default function SelfDriveClient({ initialCars, initialCities }: { initia
       {/* ── Main Split Layout: Sidebar & Content ── */}
       <div className="flex flex-col lg:flex-row gap-8 xl:gap-10 items-start">
         {/* Desktop Sidebar */}
-        <aside className="hidden lg:block w-[320px] xl:w-[350px] shrink-0 card-luxury border-classic-frame bg-[#FEFBF8] border-[#E7DFD5] rounded-3xl p-7 h-fit lg:sticky lg:top-28 shadow-sm">
-          <div className="flex justify-between items-center mb-6 pb-4 border-b border-[#E7DFD5]">
+        <aside className="hidden lg:block w-[320px] xl:w-[350px] shrink-0 bg-gradient-to-b from-[#2A0E07] via-[#210A05] to-[#160501] border border-[#C89D5C]/35 rounded-3xl p-7 h-fit lg:sticky lg:top-28 shadow-[0_24px_56px_-18px_rgba(37,9,3,0.55)]">
+          <div className="flex justify-between items-center mb-6 pb-4 border-b border-[#C89D5C]/25">
             <div className="flex items-center gap-2">
-              <SlidersHorizontal size={16} className="text-[#C89D5C]" />
-              <h2 className="font-bold text-sm text-[#551A0C] tracking-wide uppercase">Filters & Refinements</h2>
+              <SlidersHorizontal size={16} className="text-[#DFB574]" />
+              <h2 className="font-bold text-sm text-[#FAF6F0] tracking-wide uppercase">Filters & Refinements</h2>
             </div>
             {activeFilterCount > 0 && (
               <button
                 onClick={resetFilters}
-                className="text-[10px] text-[#C89D5C] uppercase tracking-widest hover:text-[#551A0C] transition-colors font-bold cursor-pointer"
+                className="text-[10px] text-[#DFB574] uppercase tracking-widest hover:text-white transition-colors font-bold cursor-pointer"
               >
                 Reset All ({activeFilterCount})
               </button>
@@ -583,12 +562,12 @@ export default function SelfDriveClient({ initialCars, initialCities }: { initia
             className="fixed inset-0 bg-[#250903]/60 backdrop-blur-sm z-[100] lg:hidden"
             onClick={() => setIsFiltersOpen(false)}
           />
-          <div className="fixed top-0 left-0 h-full w-full max-w-sm bg-[#FEFBF8] border-r border-[#E7DFD5] shadow-2xl z-[101] flex flex-col lg:hidden">
-            <div className="flex items-center justify-between p-6 border-b border-[#E7DFD5] shrink-0">
-              <h2 className="font-bold text-base text-[#551A0C] uppercase tracking-wide">Filters & Refinements</h2>
+          <div className="fixed top-0 left-0 h-full w-full max-w-sm bg-gradient-to-b from-[#2A0E07] via-[#210A05] to-[#160501] border-r border-[#C89D5C]/35 shadow-2xl z-[101] flex flex-col lg:hidden">
+            <div className="flex items-center justify-between p-6 border-b border-[#C89D5C]/25 shrink-0">
+              <h2 className="font-bold text-base text-[#FAF6F0] uppercase tracking-wide">Filters & Refinements</h2>
               <button
                 onClick={() => setIsFiltersOpen(false)}
-                className="w-9 h-9 rounded-full bg-[#FAF6F0] border border-[#E7DFD5] flex items-center justify-center text-[#8C6D53] hover:text-[#551A0C] transition-colors cursor-pointer"
+                className="w-9 h-9 rounded-full bg-[#170501]/80 border border-[#C89D5C]/35 flex items-center justify-center text-[#DFB574] hover:text-white transition-colors cursor-pointer"
               >
                 <X size={16} />
               </button>
@@ -596,16 +575,16 @@ export default function SelfDriveClient({ initialCars, initialCities }: { initia
             <div className="flex-1 overflow-y-auto p-6">
               {filterControls}
             </div>
-            <div className="p-6 border-t border-[#E7DFD5] shrink-0 flex gap-3">
+            <div className="p-6 border-t border-[#C89D5C]/25 shrink-0 flex gap-3">
               <button
                 onClick={resetFilters}
-                className="flex-1 border border-[#E7DFD5] text-[#551A0C] px-4 py-3 rounded-xl text-xs font-bold uppercase tracking-wider hover:bg-[#FAF6F0] transition-colors cursor-pointer"
+                className="flex-1 border border-[#C89D5C]/35 text-[#FAF6F0] px-4 py-3 rounded-xl text-xs font-bold uppercase tracking-wider hover:bg-white/5 transition-colors cursor-pointer"
               >
                 Reset
               </button>
               <button
                 onClick={() => setIsFiltersOpen(false)}
-                className="flex-1 btn-luxury btn-luxury-shine bg-[#551A0C] text-[#DFB574] px-4 py-3 rounded-xl text-xs font-bold uppercase tracking-wider shadow-md cursor-pointer border border-[#C89D5C]/40"
+                className="flex-1 btn-luxury-shine bg-gradient-to-r from-[#DFB574] to-[#C89D5C] text-[#250903] px-4 py-3 rounded-xl text-xs font-extrabold uppercase tracking-wider shadow-md cursor-pointer border border-[#DFB574]/60"
               >
                 View {filteredCars.length} Results
               </button>

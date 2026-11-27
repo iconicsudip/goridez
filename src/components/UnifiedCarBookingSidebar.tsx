@@ -3,8 +3,7 @@
 import { useState, useMemo, useEffect } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { ShieldCheck, MapPin, Navigation, Compass, ChevronDown, Search, X, Loader2 } from 'lucide-react';
-import { DatePicker, ConfigProvider } from 'antd';
-import dayjs from 'dayjs';
+import { DateTimePicker, DateTimeRangePicker } from '@/components/DateTimePicker';
 import { useBookingStore } from '@/store/useBookingStore';
 import LocationField from '@/components/LocationField';
 import AirportLocalitySearch, { AIRPORT_ZONE_ID } from '@/components/AirportLocalitySearch';
@@ -539,30 +538,26 @@ export default function UnifiedCarBookingSidebar({
             )}
           </label>
           <div className="w-full">
-            <ConfigProvider theme={{ token: { colorPrimary: '#551A0C', borderRadius: 12, fontSize: 13 } }}>
-              {bookingMode === 'AIRPORT_TRANSFER' ? (
-                <DatePicker
-                  showTime={{ format: 'h:mm a', use12Hours: true, minuteStep: 30 }}
-                  format="DD-MM-YYYY - h:mm a"
-                  value={dayjs(pickupDate)}
-                  onChange={(val) => { if (val) setPickupDate(val.toDate()); }}
-                  className="w-full font-bold text-[#250903] border-none shadow-none p-0 outline-none hover:bg-transparent focus:bg-transparent cursor-pointer font-serif"
-                  allowClear={false}
-                />
-              ) : (
-                <DatePicker.RangePicker
-                  showTime={{ format: 'h:mm a', use12Hours: true, minuteStep: 30 }}
-                  format="DD-MM-YYYY - h:mm a"
-                  value={returnDate ? [dayjs(pickupDate), dayjs(returnDate)] : null}
-                  onChange={(vals) => {
-                    if (vals && vals[0]) setPickupDate(vals[0].toDate());
-                    if (vals && vals[1]) setReturnDate(vals[1].toDate());
-                  }}
-                  className="w-full font-bold text-[#250903] border-none shadow-none p-0 outline-none cursor-pointer font-serif"
-                  allowClear={false}
-                />
-              )}
-            </ConfigProvider>
+            {bookingMode === 'AIRPORT_TRANSFER' ? (
+              <DateTimePicker
+                value={pickupDate}
+                onChange={(val) => { if (val) setPickupDate(val); }}
+                allowClear={false}
+                compact
+              />
+            ) : (
+              <DateTimeRangePicker
+                startDate={pickupDate}
+                endDate={returnDate}
+                onChange={(start, end) => {
+                  if (start) setPickupDate(start);
+                  if (end) setReturnDate(end);
+                }}
+                layout="stacked"
+                compact
+                allowClear={false}
+              />
+            )}
           </div>
         </div>
 

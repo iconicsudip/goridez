@@ -4,8 +4,7 @@ import { useState, useMemo, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Sparkles, Calendar, BadgeCheck, ShieldCheck, MapPin, Clock } from 'lucide-react';
 import ChauffeurList from '@/components/ChauffeurList';
-import { DatePicker, ConfigProvider } from 'antd';
-import dayjs from 'dayjs';
+import { DateTimeRangePicker } from '@/components/DateTimePicker';
 import { useBookingStore } from '@/store/useBookingStore';
 
 export default function ChauffeurClient({ initialCars, initialCities }: { initialCars: any[], initialCities: any[] }) {
@@ -211,83 +210,31 @@ export default function ChauffeurClient({ initialCars, initialCities }: { initia
             <div className="space-y-4 font-sans">
               <div>
                 <label className="block text-[10px] text-gray-500 font-bold uppercase tracking-widest mb-3">Travel Date Range (Required)</label>
-                <div className="relative flex items-center bg-white border border-gray-200 rounded-xl px-3 py-3 w-full">
-                  <Calendar className="text-green-700 mr-2 shrink-0" size={14} />
-                  <ConfigProvider
-                    theme={{
-                      token: {
-                        colorPrimary: '#15803d',
-                        borderRadius: 8,
-                        fontSize: 11,
-                      },
-                      components: {
-                        DatePicker: {
-                          cellWidth: 28,
-                          cellHeight: 20,
-                          timeColumnWidth: 48,
-                          timeCellHeight: 22,
-                        },
-                      },
+                <div className="relative bg-[#FEFBF8] border border-[#E7DFD5] rounded-xl p-3 w-full">
+                  <DateTimeRangePicker
+                    startDate={pickupDate}
+                    endDate={returnDate}
+                    minDurationHours={12}
+                    layout="stacked"
+                    compact
+                    onChange={(start, end) => {
+                      if (start) {
+                        let nextEnd = end;
+                        if (nextEnd && (nextEnd.getTime() - start.getTime()) < 12 * 60 * 60 * 1000) {
+                          nextEnd = new Date(start.getTime() + 12 * 60 * 60 * 1000);
+                        }
+                        setPickupDate(start);
+                        setReturnDate(nextEnd);
+                        updateSession({
+                          pickupDate: start.toISOString(),
+                          returnDate: nextEnd ? nextEnd.toISOString() : null
+                        });
+                      } else {
+                        setReturnDate(null);
+                        updateSession({ returnDate: null });
+                      }
                     }}
-                  >
-                    <DatePicker.RangePicker 
-                      showTime={{ format: 'h:mm a', use12Hours: true, minuteStep: 30 }}
-                      format="DD/MM/YYYY - h:mm a"
-                      value={[pickupDate ? dayjs(pickupDate) : null, returnDate ? dayjs(returnDate) : null]}
-                      onChange={(dates) => {
-                        if (dates && dates[0]) {
-                          const start = dates[0].toDate();
-                          let end = dates[1] ? dates[1].toDate() : null;
-                          if (end && (end.getTime() - start.getTime()) < 12 * 60 * 60 * 1000) {
-                            end = new Date(start.getTime() + 12 * 60 * 60 * 1000);
-                          }
-                          setPickupDate(start);
-                          setReturnDate(end);
-                          updateSession({
-                            pickupDate: start.toISOString(),
-                            returnDate: end ? end.toISOString() : null
-                          });
-                        } else {
-                          setReturnDate(null);
-                          updateSession({ returnDate: null });
-                        }
-                      }}
-                      placeholder={['Pickup Date & Time', 'Return Date & Time']}
-                      variant="borderless"
-                      className="w-full text-xs font-semibold cursor-pointer text-gray-900 !p-0"
-                      disabledDate={(current) => current && current < dayjs().startOf('day')}
-                      disabledTime={(current, type) => {
-                        if (type === 'start') {
-                          if (current && current.isSame(dayjs(), 'day')) {
-                            const now = dayjs();
-                            return {
-                              disabledHours: () => Array.from({ length: now.hour() }, (_, i) => i),
-                              disabledMinutes: (selectedHour) => {
-                                if (selectedHour === now.hour()) {
-                                  return Array.from({ length: now.minute() }, (_, i) => i);
-                                }
-                                return [];
-                              }
-                            };
-                          }
-                        } else if (type === 'end') {
-                          if (current && pickupDate && current.isSame(dayjs(pickupDate), 'day')) {
-                            const p = dayjs(pickupDate);
-                            return {
-                              disabledHours: () => Array.from({ length: p.hour() }, (_, i) => i),
-                              disabledMinutes: (selectedHour) => {
-                                if (selectedHour === p.hour()) {
-                                  return Array.from({ length: p.minute() }, (_, i) => i);
-                                }
-                                return [];
-                              }
-                            };
-                          }
-                        }
-                        return {};
-                      }}
-                    />
-                  </ConfigProvider>
+                  />
                 </div>
               </div>
             </div>

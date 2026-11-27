@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import Image from 'next/image';
+import { toCutoutUrl } from '@/lib/cutoutUrl';
 
 interface CarImageSliderProps {
   mainImage: string;
@@ -11,6 +12,8 @@ interface CarImageSliderProps {
   dotsClassName?: string;
   /** Extra classes for each slide layer (e.g. mix-blend-multiply to drop white photo backgrounds). */
   slideClassName?: string;
+  /** Strip white studio backgrounds via sharp cutout API for dark stages. */
+  cutout?: boolean;
 }
 
 export default function CarImageSlider({ 
@@ -19,7 +22,8 @@ export default function CarImageSlider({
   alt, 
   imageClassName = 'object-contain p-3',
   dotsClassName = 'bottom-2.5 left-1/2 -translate-x-1/2',
-  slideClassName = ''
+  slideClassName = '',
+  cutout = false,
 }: CarImageSliderProps) {
   const [images, setImages] = useState<string[]>([mainImage]);
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -58,7 +62,7 @@ export default function CarImageSlider({
           }`}
         >
           <Image
-            src={img}
+            src={cutout ? toCutoutUrl(img) : img}
             alt={alt}
             fill
             className={imageClassName}
@@ -68,12 +72,12 @@ export default function CarImageSlider({
       ))}
       {/* Indicator overlay dots */}
       {images.length > 1 && (
-        <div className={`absolute ${dotsClassName} flex items-center gap-1.5 z-20 bg-white/80 backdrop-blur-sm px-2.5 py-1 rounded-full border border-[#E7DFD5]/80 shadow-xs`}>
+        <div className={`absolute ${dotsClassName} flex items-center gap-1.5 z-20 bg-[#170501]/85 backdrop-blur-sm px-2.5 py-1 rounded-full border border-[#C89D5C]/35 shadow-xs`}>
           {images.map((_, idx) => (
             <span
               key={idx}
               className={`h-1.5 rounded-full transition-all duration-300 ${
-                idx === currentIndex ? 'w-4 bg-[#551A0C]' : 'w-1.5 bg-[#C89D5C]/40'
+                idx === currentIndex ? 'w-4 bg-[#DFB574]' : 'w-1.5 bg-[#FAF6F0]/35'
               }`}
             />
           ))}

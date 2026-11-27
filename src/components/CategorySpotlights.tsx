@@ -11,13 +11,30 @@
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowRight, ArrowUpRight, Fuel, Settings2, Users, Mountain, Crown, Building2, Sparkles } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Fuel, Settings2, Users, Mountain, Crown, Building2, Check, KeyRound, UserRound, MapPin, ShieldCheck } from 'lucide-react';
 import FloatingBackdrop from '@/components/FloatingBackdrop';
 import AutoCarousel from '@/components/AutoCarousel';
 import { getCarDisplay, getCarSlug } from '@/lib/utils';
+import { toCutoutUrl } from '@/lib/cutoutUrl';
 import { getCarPricing, getCarPerks, inr } from '@/components/VehicleCard';
 
-type Car = any;
+interface SpotlightCar {
+  id: string;
+  make: string;
+  model: string;
+  image?: string | null;
+  category?: string | null;
+  availability?: boolean;
+  seatingCapacity?: number | null;
+  fuelType?: string | null;
+  transmission?: string | null;
+  features?: string[];
+  serviceTypes?: string[];
+  city?: { name?: string | null } | null;
+  [key: string]: unknown;
+}
+
+type Car = SpotlightCar;
 
 const FALLBACK = 'https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=1000&q=80';
 const href = (c: Car) => `/cars/${getCarSlug(c)}`;
@@ -41,16 +58,16 @@ function Avail({ car, className = '' }: { car: Car; className?: string }) {
   );
 }
 
-/** Car photo on a light stage (multiply blend removes the photo's white background). */
+/** Car photo on a dark studio stage using sharp white-background cutout. */
 function Pic({ car, className = '', scale = 'scale-[1.15]', bare = false, imgClass = '' }: { car: Car; className?: string; scale?: string; bare?: boolean; imgClass?: string }) {
   return (
-    <div className={`relative overflow-hidden ${bare ? '' : 'bg-[radial-gradient(ellipse_at_50%_40%,#FFFFFF_0%,#F6EEE1_60%,#EBDDC8_100%)]'} ${className}`}>
+    <div className={`relative overflow-hidden ${bare ? '' : 'bg-[radial-gradient(ellipse_at_50%_42%,#3E170D_0%,#220B05_56%,#110401_100%)] ring-1 ring-[#C89D5C]/30'} ${className}`}>
       <Image
-        src={car.image || FALLBACK}
+        src={toCutoutUrl(car.image || FALLBACK)}
         alt={getCarDisplay(car).full}
         fill
         sizes="(max-width: 768px) 80vw, 33vw"
-        className={`object-contain p-3 mix-blend-multiply transition-transform duration-700 group-hover:scale-110 ${scale} ${imgClass}`}
+        className={`object-contain p-3 drop-shadow-[0_14px_18px_rgba(0,0,0,0.75)] transition-transform duration-700 group-hover:scale-110 ${scale} ${imgClass}`}
         unoptimized
       />
     </div>
@@ -94,51 +111,51 @@ function DesertRunners({ cars }: { cars: Car[] }) {
 
         <div className="pb-6">
           <AutoCarousel slideClassName="basis-[82%] sm:basis-1/2 lg:basis-[31%]">
-          {cars.map((c, i) => {
-            const d = getCarDisplay(c);
-            return (
-              <Link
-                key={c.id}
-                href={href(c)}
-                className={`group relative block ${i % 2 ? 'lg:mt-10' : ''}`}
-              >
-                <div className="relative rounded-[30px] bg-white/70 p-3 shadow-[0_24px_50px_-20px_rgba(120,60,10,0.45)] ring-1 ring-[#C89D5C]/40 transition-all duration-500 group-hover:-translate-y-2 group-hover:shadow-[0_34px_60px_-18px_rgba(120,60,10,0.55)]">
-                  <Pic car={c} className="h-[190px] rounded-[22px]" />
-                  <span className="absolute left-6 top-6 rounded-full bg-[#551A0C] px-3 py-1 text-[9px] font-bold uppercase tracking-widest text-[#DFB574]">{String(i + 1).padStart(2, '0')}</span>
-                  <Avail car={c} className="absolute right-6 top-6" />
-                  <div className="px-2 pb-1 pt-4">
-                    <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#A66B38]">{d.brand || 'SUV'}</div>
-                    <div className="flex items-end justify-between gap-3">
-                      <h3 className="font-heading text-xl font-extrabold leading-tight text-[#250903]">{d.name}</h3>
-                      <span className="shrink-0 text-right"><span className="block text-[9px] font-bold uppercase tracking-widest text-[#8C6D53]">From</span><span className="font-heading text-lg font-black text-[#551A0C]">{inr(price(c))}</span></span>
-                    </div>
-                    <div className="mt-3 flex flex-wrap gap-1.5 text-[10px] font-semibold text-[#551A0C]">
-                      <span className="flex items-center gap-1 rounded-full bg-[#F3E2C2] px-2.5 py-1"><Users size={11} /> {c.seatingCapacity || 5}</span>
-                      <span className="flex items-center gap-1 rounded-full bg-[#F3E2C2] px-2.5 py-1"><Fuel size={11} /> {c.fuelType || 'Diesel'}</span>
-                      <span className="flex items-center gap-1 rounded-full bg-[#F3E2C2] px-2.5 py-1"><Settings2 size={11} /> {(c.transmission || 'Manual').replace(' Gearbox', '')}</span>
-                    </div>
-                    {perksOf(c).length > 0 && (
-                      <ul className="mt-3 space-y-1.5 border-t border-dashed border-[#C89D5C]/50 pt-3">
-                        {perksOf(c).map((pk, k) => (
-                          <li key={k} className="flex items-center gap-2 text-[11px] font-medium text-[#350E05]">
-                            <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#551A0C] text-[#DFB574]">{pk.icon}</span>
-                            {pk.text}
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                    {(c.features || []).length > 0 && (
-                      <div className="mt-3 flex flex-wrap gap-1.5">
-                        {(c.features as string[]).slice(0, 3).map((f) => (
-                          <span key={f} className="rounded-full border border-[#C89D5C]/40 px-2 py-0.5 text-[9px] font-semibold text-[#551A0C]">{f}</span>
-                        ))}
+            {cars.map((c, i) => {
+              const d = getCarDisplay(c);
+              return (
+                <Link
+                  key={c.id}
+                  href={href(c)}
+                  className={`group relative block ${i % 2 ? 'lg:mt-10' : ''}`}
+                >
+                  <div className="relative rounded-[28px] border border-[#C89D5C]/35 bg-gradient-to-b from-[#2A0E07] via-[#1F0904] to-[#140502] p-3.5 shadow-[0_24px_54px_-20px_rgba(20,5,2,0.6)] transition-all duration-500 group-hover:-translate-y-2 group-hover:border-[#DFB574]/75 group-hover:shadow-[0_34px_64px_-18px_rgba(20,5,2,0.75)]">
+                    <Pic car={c} className="h-[195px] rounded-[20px]" />
+                    <span className="absolute left-6 top-6 rounded-full border border-[#C89D5C]/50 bg-[#120401]/85 px-3 py-1 text-[9px] font-bold uppercase tracking-widest text-[#DFB574]">{String(i + 1).padStart(2, '0')}</span>
+                    <Avail car={c} className="absolute right-6 top-6 !bg-[#120401]/85 !text-emerald-400 ring-1 ring-emerald-400/30" />
+                    <div className="px-2 pb-1 pt-4">
+                      <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#C89D5C]">{d.brand || 'SUV'}</div>
+                      <div className="flex items-end justify-between gap-3">
+                        <h3 className="font-heading text-xl font-extrabold leading-tight text-white transition-colors group-hover:text-[#DFB574]">{d.name}</h3>
+                        <span className="shrink-0 text-right"><span className="block text-[9px] font-bold uppercase tracking-widest text-white/50">From</span><span className="font-heading text-lg font-black text-[#DFB574]">{inr(price(c))}</span></span>
                       </div>
-                    )}
+                      <div className="mt-3 flex flex-wrap gap-1.5 text-[10px] font-semibold text-[#FAF6F0]/90">
+                        <span className="flex items-center gap-1 rounded-full border border-[#C89D5C]/20 bg-[#140502]/80 px-2.5 py-1"><Users size={11} className="text-[#C89D5C]" /> {c.seatingCapacity || 5}</span>
+                        <span className="flex items-center gap-1 rounded-full border border-[#C89D5C]/20 bg-[#140502]/80 px-2.5 py-1"><Fuel size={11} className="text-[#C89D5C]" /> {c.fuelType || 'Diesel'}</span>
+                        <span className="flex items-center gap-1 rounded-full border border-[#C89D5C]/20 bg-[#140502]/80 px-2.5 py-1"><Settings2 size={11} className="text-[#C89D5C]" /> {(c.transmission || 'Manual').replace(' Gearbox', '')}</span>
+                      </div>
+                      {perksOf(c).length > 0 && (
+                        <ul className="mt-3 space-y-1.5 border-t border-dashed border-[#C89D5C]/25 pt-3">
+                          {perksOf(c).map((pk, k) => (
+                            <li key={k} className="flex items-center gap-2 text-[11px] font-medium text-[#FAF6F0]/80">
+                              <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#2B0E07] text-[#DFB574] ring-1 ring-[#C89D5C]/30">{pk.icon}</span>
+                              {pk.text}
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                      {(c.features || []).length > 0 && (
+                        <div className="mt-3 flex flex-wrap gap-1.5">
+                          {(c.features as string[]).slice(0, 3).map((f) => (
+                            <span key={f} className="rounded-full border border-[#C89D5C]/25 bg-[#2B0E07]/75 px-2.5 py-0.5 text-[9px] font-semibold text-[#DFB574]/90">{f}</span>
+                          ))}
+                        </div>
+                      )}
+                    </div>
                   </div>
-                </div>
-              </Link>
-            );
-          })}
+                </Link>
+              );
+            })}
           </AutoCarousel>
         </div>
       </div>
@@ -256,22 +273,22 @@ function ChauffeurLounge({ cars }: { cars: Car[] }) {
             <span aria-hidden className="absolute inset-0 animate-[spin_14s_linear_infinite] motion-reduce:animate-none">
               <span className="absolute left-1/2 top-[1.5%] h-3.5 w-3.5 -translate-x-1/2 rounded-full bg-[#DFB574] shadow-[0_0_24px_6px_rgba(223,181,116,0.7)]" />
             </span>
-            {/* gold ring + inner disc */}
+            {/* gold ring + inner dark disc */}
             <div className="absolute inset-[11%] rounded-full bg-gradient-to-br from-[#F6E6C4] via-[#C89D5C] to-[#551A0C] p-[3px] shadow-[0_0_80px_-10px_rgba(223,181,116,0.55)]">
-              <div className="relative h-full w-full overflow-hidden rounded-full bg-[radial-gradient(circle_at_50%_40%,#FFFFFF_0%,#F6EEE1_55%,#E6D2AE_100%)]">
-                <span aria-hidden className="absolute inset-[9%] rounded-full border border-dashed border-[#C89D5C]/50" />
+              <div className="relative h-full w-full overflow-hidden rounded-full bg-[radial-gradient(circle_at_50%_42%,#3E170D_0%,#220B05_56%,#100301_100%)]">
+                <span aria-hidden className="absolute inset-[9%] rounded-full border border-dashed border-[#C89D5C]/40" />
                 {cars.map((c, i) => (
                   <Image
                     key={c.id}
-                    src={c.image || FALLBACK}
+                    src={toCutoutUrl(c.image || FALLBACK)}
                     alt={i === idx ? getCarDisplay(c).full : ''}
                     fill
                     sizes="(max-width: 1024px) 80vw, 480px"
-                    className={`scale-[1.45] object-contain p-8 mix-blend-multiply transition-all duration-1000 ${i === idx ? 'opacity-100' : 'opacity-0'}`}
+                    className={`scale-[1.45] object-contain p-8 drop-shadow-[0_18px_24px_rgba(0,0,0,0.8)] transition-all duration-1000 ${i === idx ? 'opacity-100' : 'opacity-0'}`}
                     unoptimized
                   />
                 ))}
-                <span aria-hidden className="absolute bottom-[17%] left-1/2 h-4 w-[52%] -translate-x-1/2 rounded-[50%] bg-[#250903]/30 blur-md" />
+                <span aria-hidden className="absolute bottom-[17%] left-1/2 h-4 w-[52%] -translate-x-1/2 rounded-[50%] bg-black/75 blur-md" />
               </div>
             </div>
           </div>
@@ -283,77 +300,212 @@ function ChauffeurLounge({ cars }: { cars: Car[] }) {
 
 /* ───────────── 3. Hatchback / Sedan: City Hoppers ───────────── */
 function CityHoppers({ cars }: { cars: Car[] }) {
-  const tiles = cars.slice(0, 5);
+  const tiles = cars.slice(0, 6);
+  const count = tiles.length;
+
+  // Balanced 6-column layout with zero orphan cards or cramped mini-tiles:
+  // 5 cars -> 2 wide featured cards on top + 3 balanced cards below
+  // 4 cars -> 2 x 2 grid; 3 or 6 cars -> 3-column grid
+  const getSpanClass = (idx: number) => {
+    if (count === 5) return idx < 2 ? 'md:col-span-3' : 'md:col-span-2';
+    if (count === 4) return 'md:col-span-3';
+    return 'md:col-span-2';
+  };
+  const isWideCard = (idx: number) => count === 4 || (count === 5 && idx < 2);
+
   return (
-    <section className="relative isolate overflow-hidden border-t border-[#E7DFD5] bg-[#FAF6F0] py-24">
+    <section className="relative isolate overflow-hidden border-t border-[#E7DFD5] bg-gradient-to-b from-[#FAF6F0] via-[#F6EFE4] to-[#EFE5D5] py-24">
       <FloatingBackdrop tone="light" variant="a" road={false} subtle />
       <div className="container relative z-10 mx-auto px-4">
-        <Header kicker="Hatchback & Sedan" title="City" em="hoppers" sub="Easy to park, light on fuel, quick through Udaipur's old-town lanes." link="/self-drive?category=Hatchback" icon={<Building2 size={14} />} />
+        <Header
+          kicker="Hatchback & Sedan"
+          title="City"
+          em="hoppers"
+          sub="Easy to park, light on fuel, quick through Udaipur's old-town lanes."
+          link="/self-drive?category=Hatchback"
+          icon={<Building2 size={14} />}
+        />
 
-        <div className="grid auto-rows-[275px] gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-6">
           {tiles.map((c, i) => {
             const d = getCarDisplay(c);
-            const big = i === 0;
-            const tints = [
-              'from-[#FFF1D6] via-[#F7DFAE] to-[#EBC983]',
-              'from-[#F9E4DA] via-[#F1CDBB] to-[#E3AE95]',
-              'from-[#F1EBDC] via-[#E4D8B8] to-[#D2C08F]',
-              'from-[#FBEED6] via-[#F0D7A4] to-[#DDB26B]',
-              'from-[#F6E6DB] via-[#EBCFB8] to-[#D9AE8B]',
-            ];
-            const accent = ['bg-[#551A0C] text-[#DFB574]', 'bg-[#250903] text-[#DFB574]', 'bg-[#551A0C] text-[#DFB574]', 'bg-[#250903] text-[#DFB574]'][i % 4];
+            const wide = isWideCard(i);
+            const perks = perksOf(c);
+            const features = (c.features || []).filter(Boolean);
+            const maxFeat = wide ? 4 : 3;
+            const categoryTag = c.category ? String(c.category).replace(/\bClass\b/gi, '').trim() : 'City Car';
+            const services = c.serviceTypes?.length ? c.serviceTypes : ['SELF_DRIVE'];
+            const hasSelfDrive = services.includes('SELF_DRIVE');
+            const hasDriver = services.some((t) => t !== 'SELF_DRIVE');
+            const cityName = c.city?.name ? `${c.city.name} Hub` : null;
+
             return (
               <Link
                 key={c.id}
                 href={href(c)}
-                className={`group relative overflow-hidden rounded-[30px] bg-gradient-to-br ${tints[i % tints.length]} shadow-[0_18px_44px_-22px_rgba(85,26,12,0.55)] ring-1 ring-white/60 transition-all duration-500 hover:-translate-y-1.5 hover:shadow-[0_28px_56px_-20px_rgba(85,26,12,0.6)] ${big ? 'sm:col-span-2 sm:row-span-2' : ''}`}
+                className={`group relative flex flex-col overflow-hidden rounded-[26px] border border-[#C89D5C]/35 bg-gradient-to-b from-[#2B0F08] via-[#210A05] to-[#140502] shadow-[0_24px_54px_-22px_rgba(20,5,2,0.6)] transition-all duration-500 hover:-translate-y-1.5 hover:border-[#DFB574]/80 hover:shadow-[0_34px_66px_-18px_rgba(20,5,2,0.78)] ${getSpanClass(i)}`}
               >
-                {/* ghost seat-count numeral */}
-                <span aria-hidden className={`pointer-events-none absolute select-none font-heading font-black leading-none text-transparent [-webkit-text-stroke:1.5px_rgba(85,26,12,0.14)] ${big ? '-bottom-10 -left-2 text-[300px]' : '-bottom-6 left-1 text-[130px]'}`}>
-                  {c.seatingCapacity || 5}
-                </span>
-                {/* diagonal sheen */}
-                <span aria-hidden className="absolute -left-1/3 top-0 h-full w-1/3 -skew-x-12 bg-white/30 blur-md transition-transform duration-1000 group-hover:translate-x-[420%]" />
-                {/* speed lines (on hover) */}
-                <span aria-hidden className={`absolute space-y-2 opacity-0 transition-all duration-500 group-hover:translate-x-0 group-hover:opacity-100 -translate-x-6 ${big ? 'left-[10%] top-[44%] w-28' : 'left-[8%] top-[40%] w-14'}`}>
-                  <span className="block h-[2px] w-full rounded bg-[#551A0C]/35" />
-                  <span className="block h-[2px] w-2/3 rounded bg-[#551A0C]/25" />
-                  <span className="block h-[2px] w-1/3 rounded bg-[#551A0C]/20" />
-                </span>
+                {/* Top dark studio vehicle stage — cutout car on deep obsidian/espresso backdrop */}
+                <div className="p-3 pb-0">
+                  <div
+                    className={`relative overflow-hidden rounded-[20px] bg-[radial-gradient(ellipse_at_50%_42%,#3F170D_0%,#220B05_58%,#110401_100%)] ring-1 ring-[#C89D5C]/30 ${wide ? 'h-[240px] sm:h-[265px]' : 'h-[215px] sm:h-[230px]'
+                      }`}
+                  >
+                    {/* Subtle golden studio halo, rotating hairline ring & floor shadow */}
+                    <span
+                      aria-hidden
+                      className="pointer-events-none absolute left-1/2 top-[46%] h-[76%] w-[68%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(223,181,116,0.28)_0%,rgba(200,157,92,0.08)_56%,transparent_74%)] transition-transform duration-700 group-hover:scale-115"
+                    />
+                    <span
+                      aria-hidden
+                      className="pointer-events-none absolute left-1/2 top-[46%] h-[205px] w-[205px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-dashed border-[#C89D5C]/30 animate-[spin_50s_linear_infinite] motion-reduce:animate-none"
+                    />
+                    <span
+                      aria-hidden
+                      className="pointer-events-none absolute bottom-6 left-1/2 h-4 w-[62%] -translate-x-1/2 rounded-[50%] bg-black/80 blur-md transition-all duration-500 group-hover:w-[54%]"
+                    />
 
-                <div className={`absolute inset-x-0 top-0 ${big ? 'bottom-[128px]' : 'bottom-[122px]'}`}>
-                  {/* white spotlight so the car keeps its true colour on the tinted tile */}
-                  <span aria-hidden className="absolute left-1/2 top-[52%] h-[85%] w-[80%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,#FFFFFF_0%,rgba(255,255,255,0.92)_45%,transparent_100%)]" />
-                  <Pic car={c} bare scale={big ? 'scale-[1.1]' : 'scale-[1.05]'} imgClass="group-hover:translate-x-3" className="h-full w-full" />
+                    {/* Large, crisp cutout car photo directly on dark backdrop */}
+                    <Image
+                      src={toCutoutUrl(c.image || FALLBACK)}
+                      alt={d.full}
+                      fill
+                      sizes={wide ? '(max-width: 768px) 92vw, 46vw' : '(max-width: 768px) 92vw, 30vw'}
+                      className={`object-contain px-4 pb-8 pt-7 drop-shadow-[0_16px_22px_rgba(0,0,0,0.8)] transition-transform duration-700 ease-out group-hover:-translate-y-1.5 ${wide ? 'scale-[1.22] group-hover:scale-[1.28]' : 'scale-[1.18] group-hover:scale-[1.25]'
+                        }`}
+                      unoptimized
+                    />
+
+                    {/* Top badges */}
+                    <Avail car={c} className="absolute left-3 top-3 z-10 !bg-[#120401]/85 !text-emerald-400 shadow-xs ring-1 ring-emerald-400/30 backdrop-blur-xs" />
+                    <span className="absolute right-3 top-3 z-10 rounded-full border border-[#C89D5C]/45 bg-[#120401]/85 px-3 py-1 text-[9px] font-bold uppercase tracking-[0.18em] text-[#DFB574] shadow-xs backdrop-blur-xs">
+                      {categoryTag}
+                    </span>
+
+                    {/* Bottom service & hub chips */}
+                    <div className="absolute bottom-3 left-3 z-10 flex flex-wrap gap-1.5">
+                      {hasSelfDrive && (
+                        <span className="flex items-center gap-1 rounded-full bg-[#120401]/85 px-2.5 py-1 text-[9px] font-bold uppercase tracking-wide text-[#FAF6F0] ring-1 ring-[#C89D5C]/30 backdrop-blur-xs">
+                          <KeyRound size={10} className="text-[#DFB574]" /> Self-drive
+                        </span>
+                      )}
+                      {hasDriver && (
+                        <span className="flex items-center gap-1 rounded-full bg-[#120401]/85 px-2.5 py-1 text-[9px] font-bold uppercase tracking-wide text-[#FAF6F0] ring-1 ring-[#C89D5C]/30 backdrop-blur-xs">
+                          <UserRound size={10} className="text-[#DFB574]" /> Driver
+                        </span>
+                      )}
+                      {cityName && (
+                        <span className="flex items-center gap-1 rounded-full bg-[#120401]/85 px-2.5 py-1 text-[9px] font-bold uppercase tracking-wide text-[#FAF6F0] ring-1 ring-[#C89D5C]/30 backdrop-blur-xs">
+                          <MapPin size={10} className="text-[#DFB574]" /> {cityName}
+                        </span>
+                      )}
+                    </div>
+                  </div>
                 </div>
 
-                <Avail car={c} className="absolute left-3 top-3 z-10" />
+                {/* Dark luxury vehicle details body */}
+                <div className="flex flex-1 flex-col justify-between p-5 pt-4">
+                  <div className="space-y-3.5">
+                    {/* Title + aligned tariff */}
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <div className="mb-1 flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.22em] text-[#C89D5C]">
+                          <span className="h-px w-4 bg-[#C89D5C] transition-all duration-500 group-hover:w-7" />
+                          <span className="truncate">{d.brand || 'City Fleet'}</span>
+                        </div>
+                        <h3
+                          className={`truncate font-heading font-black leading-tight tracking-tight text-white transition-colors group-hover:text-[#DFB574] ${wide ? 'text-2xl' : 'text-xl'
+                            }`}
+                        >
+                          {d.name}
+                        </h3>
+                      </div>
 
-                {/* price stamp */}
-                <span className={`absolute right-3 top-3 z-10 flex -rotate-6 flex-col items-center rounded-2xl px-3 py-2 shadow-lg transition-transform duration-500 group-hover:rotate-0 group-hover:scale-110 ${accent}`}>
-                  <span className="text-[8px] font-bold uppercase tracking-widest opacity-80">From</span>
-                  <span className="font-heading text-lg font-black leading-none">{inr(price(c))}</span>
-                </span>
+                      <div className="shrink-0 text-right">
+                        <span className="block text-[9px] font-bold uppercase tracking-[0.2em] text-white/50">
+                          From
+                        </span>
+                        <span className="font-heading text-2xl font-black leading-none text-[#DFB574]">
+                          {inr(price(c))}
+                        </span>
+                        <span className="mt-0.5 block text-[10px] italic text-white/50">
+                          per 24-hr cycle
+                        </span>
+                      </div>
+                    </div>
 
-                {/* name plate */}
-                <div className="absolute inset-x-3 bottom-3 z-10 rounded-2xl bg-white/85 px-4 py-3">
-                  <div className="flex items-end justify-between gap-2">
-                    <div className="min-w-0">
-                      <div className="text-[9px] font-bold uppercase tracking-[0.2em] text-[#A66B38]">{d.brand}</div>
-                      <h3 className={`truncate font-heading font-extrabold leading-tight text-[#250903] ${big ? 'text-2xl' : 'text-sm'}`}>{d.name}</h3>
+                    {/* 3 crisp dark spec pods with gold icon medallions */}
+                    <div className="grid grid-cols-3 gap-2">
+                      <div className="flex flex-col items-center gap-1 rounded-xl border border-[#C89D5C]/20 bg-[#140502]/85 px-2 py-2.5 text-[11px] font-semibold text-[#FAF6F0]/90">
+                        <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#2D1008] text-[#DFB574] ring-1 ring-[#C89D5C]/30">
+                          <Users size={12} />
+                        </span>
+                        <span className="truncate">{c.seatingCapacity || 5} Seats</span>
+                      </div>
+                      <div className="flex flex-col items-center gap-1 rounded-xl border border-[#C89D5C]/20 bg-[#140502]/85 px-2 py-2.5 text-[11px] font-semibold text-[#FAF6F0]/90">
+                        <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#2D1008] text-[#DFB574] ring-1 ring-[#C89D5C]/30">
+                          <Fuel size={12} />
+                        </span>
+                        <span className="truncate">{c.fuelType || 'Petrol'}</span>
+                      </div>
+                      <div className="flex flex-col items-center gap-1 rounded-xl border border-[#C89D5C]/20 bg-[#140502]/85 px-2 py-2.5 text-[11px] font-semibold text-[#FAF6F0]/90">
+                        <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#2D1008] text-[#DFB574] ring-1 ring-[#C89D5C]/30">
+                          <Settings2 size={12} />
+                        </span>
+                        <span className="truncate">{(c.transmission || 'Manual').replace(' Gearbox', '')}</span>
+                      </div>
                     </div>
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#551A0C] text-[#DFB574] transition-transform duration-300 group-hover:translate-x-1"><ArrowRight size={14} /></span>
+
+                    {/* Full included perks ledger */}
+                    {perks.length > 0 && (
+                      <ul className="space-y-1.5 rounded-2xl border border-[#C89D5C]/25 bg-[#140502]/70 px-3.5 py-2.5">
+                        {perks.map((pk, k) => (
+                          <li key={k} className="flex items-center gap-2 text-[11px] font-medium text-[#FAF6F0]/85">
+                            <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#2B0E07] text-[#DFB574] ring-1 ring-[#C89D5C]/30">
+                              {pk.icon}
+                            </span>
+                            <span className="truncate">{pk.text}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+
+                    {/* Feature chips */}
+                    {features.length > 0 && (
+                      <div className="flex flex-wrap gap-1.5">
+                        {features.slice(0, maxFeat).map((f) => (
+                          <span
+                            key={f}
+                            className="flex items-center gap-1 rounded-full border border-[#C89D5C]/20 bg-[#2E1109]/80 px-2.5 py-1 text-[10px] font-semibold text-[#DFB574]/95"
+                          >
+                            <Check size={10} className="text-[#C89D5C]" /> {f}
+                          </span>
+                        ))}
+                        {features.length > maxFeat && (
+                          <span className="rounded-full border border-[#C89D5C]/25 bg-[#140502]/70 px-2.5 py-1 text-[10px] font-bold text-[#DFB574]">
+                            +{features.length - maxFeat} more
+                          </span>
+                        )}
+                      </div>
+                    )}
                   </div>
-                  <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[10px] font-semibold text-[#551A0C]">
-                    <span className="flex items-center gap-1"><Users size={11} /> {c.seatingCapacity || 5}</span>
-                    <span className="flex items-center gap-1"><Fuel size={11} /> {c.fuelType || 'Petrol'}</span>
-                    <span className="flex items-center gap-1"><Settings2 size={11} /> {(c.transmission || 'Manual').replace(' Gearbox', '')}</span>
-                  </div>
-                  {perksOf(c).length > 0 && (
-                    <div className={`mt-2 flex flex-wrap gap-x-3 gap-y-1 border-t border-dashed border-[#C89D5C]/60 pt-2 text-[10px] font-medium text-[#350E05] `}>
-                      {perksOf(c).slice(0, big ? 3 : 2).map((pk, k) => (<span key={k} className="flex items-center gap-1">{pk.icon} {pk.text}</span>))}
+
+                  {/* Assurance note + luxury gold Reserve CTA footer */}
+                  <div className="mt-4 space-y-3 border-t border-dashed border-[#C89D5C]/25 pt-3.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-[10px] font-semibold text-[#FAF6F0]/65">
+                      <span className="flex items-center gap-1">
+                        <ShieldCheck size={12} className="text-[#C89D5C]" /> Fully insured &amp; vetted
+                      </span>
+                      <span className="text-[#DFB574]/90">Instant confirmation</span>
                     </div>
-                  )}
+
+                    <span className="btn-luxury-shine flex w-full items-center justify-between rounded-2xl border border-[#DFB574]/70 bg-gradient-to-r from-[#DFB574] via-[#E8C589] to-[#C89D5C] py-1.5 pl-4 pr-1.5 font-heading text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#240C06] shadow-md transition-all duration-300 group-hover:brightness-105">
+                      <span>Reserve Vehicle</span>
+                      <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#240C06] text-[#DFB574] transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-rotate-45">
+                        <ArrowRight size={14} />
+                      </span>
+                    </span>
+                  </div>
                 </div>
               </Link>
             );

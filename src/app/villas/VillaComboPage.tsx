@@ -3,8 +3,7 @@
 import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import { ShieldCheck, ChevronRight, ChevronLeft, Check, Calendar } from 'lucide-react';
-import { DatePicker, ConfigProvider } from 'antd';
-import dayjs from 'dayjs';
+import { DateTimeRangePicker } from '@/components/DateTimePicker';
 import { useRouter } from 'next/navigation';
 import { useBookingStore } from '@/store/useBookingStore';
 
@@ -533,68 +532,28 @@ export default function VillaComboPage({ initialVillas, cities, initialCars = []
             <div className="space-y-4 mb-4">
               <div>
                 <label className="block text-[9px] text-gray-500 font-bold uppercase tracking-widest mb-2">Stay Date Range & Time</label>
-                <div className="relative w-full">
-                  <ConfigProvider
-                    theme={{
-                      token: {
-                        colorPrimary: '#15803d',
-                        borderRadius: 8,
-                      },
+                <div className="relative w-full rounded-xl bg-[#FEFBF8] border border-[#E7DFD5] p-3">
+                  <DateTimeRangePicker
+                    startDate={pickupDate}
+                    endDate={returnDate}
+                    startLabel="Check-in"
+                    endLabel="Check-out"
+                    layout="stacked"
+                    compact
+                    onChange={(start, end) => {
+                      if (start) {
+                        setPickupDate(start);
+                        setReturnDate(end);
+                        updateSession({
+                          pickupDate: start.toISOString(),
+                          returnDate: end ? end.toISOString() : null
+                        });
+                      } else {
+                        setReturnDate(null);
+                        updateSession({ returnDate: null });
+                      }
                     }}
-                  >
-                    <DatePicker.RangePicker 
-                      showTime={{ format: 'h:mm a', use12Hours: true, minuteStep: 30 }}
-                      format="DD/MM/YYYY - h:mm a"
-                      value={[pickupDate ? dayjs(pickupDate) : null, returnDate ? dayjs(returnDate) : null]}
-                      onChange={(dates) => {
-                        if (dates) {
-                          const start = dates[0]?.toDate() || new Date();
-                          const end = dates[1]?.toDate() || null;
-                          setPickupDate(start);
-                          setReturnDate(end);
-                          updateSession({
-                            pickupDate: start.toISOString(),
-                            returnDate: end ? end.toISOString() : null
-                          });
-                        } else {
-                          setReturnDate(null);
-                          updateSession({ returnDate: null });
-                        }
-                      }}
-                      className="w-full bg-white border border-gray-200 rounded-lg px-3 py-3 text-xs outline-none cursor-pointer font-medium"
-                      disabledDate={(current) => current && current < dayjs().startOf('day')}
-                      disabledTime={(current, type) => {
-                        if (type === 'start') {
-                          if (current && current.isSame(dayjs(), 'day')) {
-                            const now = dayjs();
-                            return {
-                              disabledHours: () => Array.from({ length: now.hour() }, (_, i) => i),
-                              disabledMinutes: (selectedHour) => {
-                                if (selectedHour === now.hour()) {
-                                  return Array.from({ length: now.minute() }, (_, i) => i);
-                                }
-                                return [];
-                              }
-                            };
-                          }
-                        } else if (type === 'end') {
-                          if (current && pickupDate && current.isSame(dayjs(pickupDate), 'day')) {
-                            const p = dayjs(pickupDate);
-                            return {
-                              disabledHours: () => Array.from({ length: p.hour() }, (_, i) => i),
-                              disabledMinutes: (selectedHour) => {
-                                if (selectedHour === p.hour()) {
-                                  return Array.from({ length: p.minute() }, (_, i) => i);
-                                }
-                                return [];
-                              }
-                            };
-                          }
-                        }
-                        return {};
-                      }}
-                    />
-                  </ConfigProvider>
+                  />
                 </div>
                 {isComboBooked && (
                   <div className="mt-2 bg-[#220B0B] border border-red-500/20 rounded-xl p-3 text-[10px] text-red-400 font-mono">

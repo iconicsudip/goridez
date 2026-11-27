@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
+import { removeWhiteBackground } from '@/lib/removeWhiteBg';
 
 export const dynamic = 'force-dynamic';
 
@@ -92,6 +93,24 @@ export async function GET(
     }
 
     const data = Buffer.from(file.data);
+    const wantsCutout = new URL(request.url).searchParams.get('cutout') === '1';
+    const isImage = (file.mimeType || '').startsWith('image/') && file.mimeType !== 'image/svg+xml';
+
+    if (wantsCutout && isImage) {
+      try {
+        const cutout = await removeWhiteBackground(data, `db:${file.id}`);
+        return new NextResponse(new Uint8Array(cutout), {
+          status: 200,
+          headers: {
+            ...baseHeaders('image/webp'),
+            'Content-Length': String(cutout.length),
+          },
+        });
+      } catch (cutoutErr) {
+        console.error('Cutout processing failed, serving original image:', cutoutErr);
+      }
+    }
+
     return new NextResponse(data, {
       status: 200,
       headers: { ...baseHeaders(file.mimeType || 'image/webp'), 'Content-Length': String(data.length) },
