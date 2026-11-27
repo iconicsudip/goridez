@@ -173,11 +173,10 @@ export default function CategoryShowcase({ cars = [] }: { cars?: any[] }) {
                 onMouseEnter={() => setActive(i)}
                 onFocus={() => setActive(i)}
                 onClick={() => setActive(i)}
-                className={`group/panel relative min-w-0 cursor-pointer overflow-hidden rounded-[28px] border bg-gradient-to-b from-[#2E0F07] via-[#240C06] to-[#170501] outline-none transition-[flex,border-color,box-shadow] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:ring-2 focus-visible:ring-[#DFB574] ${
-                  on
-                    ? 'flex-[4.6] border-[#C89D5C]/70 shadow-[0_30px_80px_-20px_rgba(200,157,92,0.35)]'
-                    : 'flex-[1] border-[#551A0C]/70 hover:border-[#C89D5C]/40'
-                }`}
+                className={`group/panel relative min-w-0 cursor-pointer overflow-hidden rounded-[28px] border bg-gradient-to-b from-[#2E0F07] via-[#240C06] to-[#170501] outline-none transition-[flex,border-color,box-shadow] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:ring-2 focus-visible:ring-[#DFB574] ${on
+                  ? 'flex-[4.6] border-[#C89D5C]/70 shadow-[0_30px_80px_-20px_rgba(200,157,92,0.35)]'
+                  : 'flex-[1] border-[#551A0C]/70 hover:border-[#C89D5C]/40'
+                  }`}
               >
                 {/* ghost number */}
                 <span aria-hidden className={`pointer-events-none absolute -right-2 -top-6 select-none font-heading text-[150px] font-black leading-none text-transparent transition-opacity duration-700 [-webkit-text-stroke:1px_rgba(223,181,116,0.28)] ${on ? 'opacity-100' : 'opacity-0'}`}>
@@ -246,27 +245,27 @@ export default function CategoryShowcase({ cars = [] }: { cars?: any[] }) {
         {/* Mobile / tablet: swipeable cards */}
         <div className="lg:hidden">
           <AutoCarousel dark arrows={false} slideClassName="basis-[86%] sm:basis-[60%]">
-          {groups.map((g, i) => (
-            <article key={g.key} className="relative overflow-hidden rounded-[26px] border border-[#C89D5C]/40 bg-gradient-to-b from-[#2E0F07] to-[#170501] p-5 sm:w-[60%]">
-              <span aria-hidden className="pointer-events-none absolute -right-1 -top-4 select-none font-heading text-[110px] font-black leading-none text-transparent [-webkit-text-stroke:1px_rgba(223,181,116,0.25)]">
-                {String(i + 1).padStart(2, '0')}
-              </span>
-              <div className="relative">
-                <div className="mb-1 flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.25em] text-[#C89D5C]"><g.Icon size={14} /> {g.count} {g.count === 1 ? 'vehicle' : 'vehicles'}</div>
-                <h3 className="font-heading text-3xl font-black uppercase leading-none text-white">{g.name}</h3>
-                <p className="mt-2 text-xs text-white/65">{g.tagline}</p>
-                <Stage g={g} className="mt-4 h-[170px]" />
-                <div className="mt-4 flex items-center justify-between">
-                  <div>
-                    {g.from > 0 && (<><span className="block text-[9px] font-bold uppercase tracking-widest text-[#DFB574]/80">From / day</span><span className="font-heading text-xl font-black text-white">{inr(g.from)}</span></>)}
+            {groups.map((g, i) => (
+              <article key={g.key} className="relative overflow-hidden rounded-[26px] border border-[#C89D5C]/40 bg-gradient-to-b from-[#2E0F07] to-[#170501] p-5 sm:w-[60%]">
+                <span aria-hidden className="pointer-events-none absolute -right-1 -top-4 select-none font-heading text-[110px] font-black leading-none text-transparent [-webkit-text-stroke:1px_rgba(223,181,116,0.25)]">
+                  {String(i + 1).padStart(2, '0')}
+                </span>
+                <div className="relative">
+                  <div className="mb-1 flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.25em] text-[#C89D5C]"><g.Icon size={14} /> {g.count} {g.count === 1 ? 'vehicle' : 'vehicles'}</div>
+                  <h3 className="font-heading text-3xl font-black uppercase leading-none text-white">{g.name}</h3>
+                  <p className="mt-2 text-xs text-white/65">{g.tagline}</p>
+                  <Stage g={g} className="mt-4 h-[170px]" />
+                  <div className="mt-4 flex items-center justify-between">
+                    <div>
+                      {g.from > 0 && (<><span className="block text-[9px] font-bold uppercase tracking-widest text-[#DFB574]/80">From / day</span><span className="font-heading text-xl font-black text-white">{inr(g.from)}</span></>)}
+                    </div>
+                    <Link href={g.href} className="flex items-center gap-2 rounded-full bg-[#DFB574] px-4 py-2.5 text-[11px] font-bold uppercase tracking-widest text-[#551A0C]">
+                      Browse <ArrowRight size={14} />
+                    </Link>
                   </div>
-                  <Link href={g.href} className="flex items-center gap-2 rounded-full bg-[#DFB574] px-4 py-2.5 text-[11px] font-bold uppercase tracking-widest text-[#551A0C]">
-                    Browse <ArrowRight size={14} />
-                  </Link>
                 </div>
-              </div>
-            </article>
-          ))}
+              </article>
+            ))}
           </AutoCarousel>
         </div>
       </div>
