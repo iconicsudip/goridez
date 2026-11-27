@@ -3,7 +3,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useBookingStore } from '@/store/useBookingStore';
-import { ArrowDownUp, MapPin, Calendar, Briefcase, Loader2, Map as MapIcon, SlidersHorizontal, X, Navigation, Check, Fuel, Users, Settings2, ShieldCheck, Sparkles, ArrowRight, Gauge, ChevronRight, Info } from 'lucide-react';
+import { ArrowDownUp, MapPin, Calendar, Briefcase, Loader2, Map as MapIcon, SlidersHorizontal, X, Navigation, Check, Fuel, Users, Settings2, ShieldCheck, Sparkles, ArrowRight, Gauge, ChevronRight, Info, Clock, Award, CheckCircle2, Shield } from 'lucide-react';
 import dynamic from 'next/dynamic';
 
 const RouteMap = dynamic(() => import('@/components/RouteMap'), { ssr: false, loading: () => <div className="w-full h-64 bg-gray-100 rounded-2xl animate-pulse flex items-center justify-center text-gray-400 font-mono text-[10px] uppercase tracking-widest">Loading Map...</div> });
@@ -437,23 +437,23 @@ export default function TaxiClient({ initialCars, initialCities, taxiSettings, a
         {bookingMode === 'ROUND_TRIP' ? (
           <>
             <div>
-              <label className="block text-[9px] text-[#8C6D53] font-bold uppercase tracking-[0.2em] mb-2 font-serif">Pick-Up Location</label>
+              <label className="block text-[9px] text-[#DFB574]/85 font-bold uppercase tracking-[0.2em] mb-2 font-serif">Pick-Up Location</label>
               <div className="relative">
-                <MapPin className="absolute left-4 top-1/2 -translate-y-1/2 text-[#C89D5C]" size={16} />
+                <MapPin className="absolute left-4 top-1/2 -translate-y-1/2 text-[#DFB574]" size={16} />
                 <input
                   type="text"
                   readOnly
                   value="Udaipur, Rajasthan"
-                  className="w-full bg-[#FAF6F0] border border-[#E7DFD5] rounded-xl pl-12 pr-4 py-4 text-sm outline-none font-serif font-medium text-[#250903] cursor-not-allowed shadow-xs"
+                  className="w-full bg-[#170501]/80 border border-[#C89D5C]/30 rounded-xl pl-12 pr-4 py-4 text-sm outline-none font-serif font-medium text-[#FAF6F0] cursor-not-allowed"
                 />
               </div>
             </div>
 
             <div className="mt-4">
               <div className="flex items-center justify-between mb-2">
-                <label className="block text-[9px] text-[#8C6D53] font-bold uppercase tracking-[0.2em] font-serif">Destinations</label>
+                <label className="block text-[9px] text-[#DFB574]/85 font-bold uppercase tracking-[0.2em] font-serif">Destinations</label>
                 {destLocations.length < 3 && (
-                  <button type="button" onClick={addDestination} className="text-[#C89D5C] hover:text-[#551A0C] transition-colors flex items-center gap-1 bg-[#FAF6F0] border border-[#C89D5C]/30 px-2.5 py-1 rounded-lg text-[9px] font-bold uppercase tracking-wider font-serif">
+                  <button type="button" onClick={addDestination} className="text-[#DFB574] hover:text-[#240C06] hover:bg-[#DFB574] transition-colors flex items-center gap-1 bg-[#170501]/80 border border-[#C89D5C]/40 px-2.5 py-1 rounded-lg text-[9px] font-bold uppercase tracking-wider font-serif cursor-pointer">
                     <span className="text-[14px] leading-none">+</span> ADD
                   </button>
                 )}
@@ -468,10 +468,11 @@ export default function TaxiClient({ initialCars, initialCities, taxiSettings, a
                         onChange={(val, loc) => updateDestination(idx, val, loc)}
                         placeholder={`Destination ${idx + 1}...`}
                         searchAnywhere={true}
+                        theme="dark"
                       />
                     </div>
                     {destLocations.length > 1 && (
-                      <button type="button" onClick={() => removeDestination(idx)} className="text-red-400 hover:text-red-600 w-8 flex justify-center text-sm font-bold">
+                      <button type="button" onClick={() => removeDestination(idx)} className="text-red-400 hover:text-red-300 w-8 flex justify-center text-sm font-bold cursor-pointer">
                         ✕
                       </button>
                     )}
@@ -483,7 +484,7 @@ export default function TaxiClient({ initialCars, initialCities, taxiSettings, a
         ) : (
           <div className="space-y-4">
             <div>
-              <label className="block text-[9px] text-[#8C6D53] font-bold uppercase tracking-[0.2em] mb-2 font-serif">Pickup Location</label>
+              <label className="block text-[9px] text-[#DFB574]/85 font-bold uppercase tracking-[0.2em] mb-2 font-serif">Pickup Location</label>
               <AirportLocalitySearch
                 zones={airportZones}
                 value={atPickup.name}
@@ -497,11 +498,12 @@ export default function TaxiClient({ initialCars, initialCities, taxiSettings, a
                   }
                 }}
                 placeholder={`Search ${airportName} or your area...`}
+                theme="dark"
               />
             </div>
 
             <div>
-              <label className="block text-[9px] text-[#8C6D53] font-bold uppercase tracking-[0.2em] mb-2 font-serif">Drop Location</label>
+              <label className="block text-[9px] text-[#DFB574]/85 font-bold uppercase tracking-[0.2em] mb-2 font-serif">Drop Location</label>
               <AirportLocalitySearch
                 zones={airportZones}
                 value={atDrop.name}
@@ -515,10 +517,11 @@ export default function TaxiClient({ initialCars, initialCities, taxiSettings, a
                   }
                 }}
                 placeholder={`Search ${airportName} or your area...`}
+                theme="dark"
               />
             </div>
 
-            <p className="text-[10px] text-[#8C6D53] font-serif">
+            <p className="text-[10px] text-[#FAF6F0]/60 font-serif">
               One side must be {airportName}; the other, your locality within the zones we cover.
             </p>
           </div>
@@ -526,14 +529,15 @@ export default function TaxiClient({ initialCars, initialCities, taxiSettings, a
 
         <div className="space-y-4 pt-2">
           <div>
-            <label className="block text-[9px] text-[#8C6D53] font-bold uppercase tracking-[0.2em] mb-2 font-serif">
+            <label className="block text-[9px] text-[#DFB574]/85 font-bold uppercase tracking-[0.2em] mb-2 font-serif">
               {bookingMode === 'ROUND_TRIP' ? 'Travel Date Range (Required)' : bookingMode === 'AIRPORT_TRANSFER' ? 'Transfer Date' : 'Travel Date Range'}
             </label>
-            <div id="taxi-dates-config" className="relative w-full rounded-xl bg-[#FEFBF8] border border-[#E7DFD5] p-3 transition-all duration-300">
+            <div id="taxi-dates-config" className="relative w-full rounded-xl bg-[#170501]/70 border border-[#C89D5C]/30 p-3 transition-all duration-300">
               {bookingMode === 'AIRPORT_TRANSFER' ? (
                 <DateTimePicker
                   value={pickupDate}
                   compact
+                  theme="dark"
                   onChange={(date) => {
                     if (date) {
                       setPickupDate(date);
@@ -549,6 +553,7 @@ export default function TaxiClient({ initialCars, initialCities, taxiSettings, a
                   minDurationHours={12}
                   layout="stacked"
                   compact
+                  theme="dark"
                   onChange={(start, end) => {
                     if (start) {
                       let nextEnd = end;
@@ -637,12 +642,12 @@ export default function TaxiClient({ initialCars, initialCities, taxiSettings, a
       )}
 
       {bookingMode === 'AIRPORT_TRANSFER' && atZone && (
-        <div className="bg-[#FEFBF8] border border-[#C89D5C]/40 rounded-xl p-5 mt-6 font-serif text-[10px] space-y-2">
+        <div className="bg-[#170501]/80 border border-[#C89D5C]/35 rounded-xl p-4 mt-6 font-serif text-[10px] space-y-2">
           <div className="flex justify-between items-center">
-            <span className="text-[#8C6D53] font-bold tracking-widest uppercase">SERVICE ZONE</span>
-            <span className="text-[#551A0C] font-bold text-sm">{atZone.name}</span>
+            <span className="text-[#C89D5C] font-bold tracking-widest uppercase">SERVICE ZONE</span>
+            <span className="text-[#DFB574] font-bold text-sm">{atZone.name}</span>
           </div>
-          <p className="text-[#6A5749] leading-relaxed normal-case text-[11px]">
+          <p className="text-[#FAF6F0]/70 leading-relaxed normal-case text-[11px]">
             Fares below already reflect your selected direction and area. Wait time, night hours, and meet &amp; greet charges (if any) are shown per vehicle.
           </p>
         </div>
@@ -650,110 +655,209 @@ export default function TaxiClient({ initialCars, initialCities, taxiSettings, a
     </>
   );
 
-  return (
-    <div className="min-h-screen bg-[#F0E9DF] text-[#250903] font-body pt-28 pb-20 border-t border-[#D4C3B2]">
-      <div className="container mx-auto px-4 sm:px-6 mt-4">
+  const formatShortTime = (d: Date) =>
+    d.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', hour12: true });
 
-        {/* Header Section */}
-        <div className="card-luxury bg-white border border-[#D4C3B2] rounded-3xl p-8 md:p-12 mb-10 text-center md:text-left relative overflow-hidden shadow-[0_14px_35px_rgba(42,14,7,0.08)]">
-          <div className="absolute top-0 right-0 w-80 h-80 bg-radial from-[#C89D5C]/15 via-[#551A0C]/5 to-transparent rounded-full blur-3xl pointer-events-none" />
-          
-          <div className="inline-flex items-center gap-2 text-[#C89D5C] text-[11px] font-bold tracking-[0.25em] uppercase mb-4 font-serif">
-            <span>✦ CHAUFFEURED LUXURY JOURNEYS ✦</span>
+  const activeRouteLabel =
+    bookingMode === 'AIRPORT_TRANSFER'
+      ? atPickup.name && atDrop.name
+        ? `${atPickup.name} → ${atDrop.name}`
+        : `Udaipur ${airportName} Transfer`
+      : destLocations.some((d) => d.name.trim())
+        ? `Udaipur → ${destLocations.filter((d) => d.name.trim()).map((d) => d.name.split(',')[0]).join(' → ')}`
+        : 'Udaipur Round Trip';
+
+  return (
+    <div className="min-h-screen bg-[#FAF6F0] text-[#250903] font-body pt-28 pb-24">
+      <div className="container mx-auto px-4 sm:px-6 pt-2">
+
+        {/* ── Grand Royal Panorama Hero Banner (matches Self-Drive page) ── */}
+        <div className="relative rounded-3xl overflow-hidden bg-[#250903] text-white p-8 md:p-12 xl:p-14 mb-10 border border-[#C89D5C]/30 shadow-2xl">
+          {/* Subtle Warm Atmospheric Glows */}
+          <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-radial from-[#C89D5C]/20 via-[#551A0C]/10 to-transparent rounded-full blur-3xl pointer-events-none" />
+          <div className="absolute bottom-0 left-0 w-[400px] h-[400px] bg-radial from-[#DFB574]/15 via-transparent to-transparent rounded-full blur-2xl pointer-events-none" />
+
+          <div className="relative z-10 flex flex-col xl:flex-row xl:items-center justify-between gap-8">
+            <div className="max-w-3xl">
+              <div className="inline-flex items-center gap-2 text-[#DFB574] text-[11px] font-bold tracking-[0.25em] uppercase mb-4 px-3.5 py-1.5 rounded-full bg-[#170501]/80 border border-[#C89D5C]/40 backdrop-blur-md">
+                <Sparkles size={13} className="text-[#DFB574]" />
+                <span>CHAUFFEURED LUXURY JOURNEYS</span>
+              </div>
+
+              <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black uppercase tracking-tight text-white leading-tight mb-4">
+                ROYAL CHAUFFEUR <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#C89D5C] via-[#DFB574] to-[#C89D5C]">&amp; TRANSFERS</span>
+              </h1>
+
+              <p className="text-[#FAF6F0]/80 text-sm md:text-base leading-relaxed max-w-2xl font-normal">
+                Impeccable door-to-door luxury journeys across Rajasthan. Commanded by distinguished uniformed chauffeurs, GPS monitored, and transparently priced with zero hidden charges.
+              </p>
+            </div>
+
+            {/* Active Journey Status Pod */}
+            <div className="bg-[#170501]/80 backdrop-blur-md border border-[#C89D5C]/40 rounded-2xl p-5 md:p-6 xl:w-[380px] shrink-0 shadow-xl">
+              <div className="text-[10px] text-[#C89D5C] font-bold uppercase tracking-[0.2em] mb-3 flex items-center gap-1.5">
+                <Clock size={13} /> ACTIVE JOURNEY SCHEDULE
+              </div>
+
+              <div className="space-y-2 text-xs border-b border-[#C89D5C]/20 pb-3 mb-3">
+                <div className="flex justify-between gap-3">
+                  <span className="text-[#FAF6F0]/60 shrink-0">Service Mode:</span>
+                  <span className="font-bold text-white truncate">
+                    {bookingMode === 'ROUND_TRIP' ? 'Round Trip Package' : 'Airport Transfer'}
+                  </span>
+                </div>
+                <div className="flex justify-between gap-3">
+                  <span className="text-[#FAF6F0]/60 shrink-0">Pickup:</span>
+                  <span className="font-bold text-[#DFB574]">
+                    {pickupDate.toLocaleDateString('en-GB')} at {formatShortTime(pickupDate)}
+                  </span>
+                </div>
+                {bookingMode === 'ROUND_TRIP' && returnDate && (
+                  <div className="flex justify-between gap-3">
+                    <span className="text-[#FAF6F0]/60 shrink-0">Return:</span>
+                    <span className="font-bold text-[#DFB574]">
+                      {returnDate.toLocaleDateString('en-GB')} at {formatShortTime(returnDate)}
+                    </span>
+                  </div>
+                )}
+                <div className="flex justify-between gap-3">
+                  <span className="text-[#FAF6F0]/60 shrink-0">Route:</span>
+                  <span className="font-bold text-white truncate max-w-[210px] text-right">{activeRouteLabel}</span>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2 text-[11px] text-[#DFB574]">
+                <CheckCircle2 size={14} className="text-[#C89D5C] shrink-0" />
+                <span>30% Advance hold locks in chauffeur instantly</span>
+              </div>
+            </div>
           </div>
-          
-          <h1 className="text-3xl md:text-5xl font-serif font-black uppercase tracking-tight mb-4 text-[#551A0C]">
-            ROYAL CHAUFFEUR <span className="font-editorial italic font-normal text-[#C89D5C] lowercase">&amp; transfers</span>
-          </h1>
-          
-          <p className="text-[#6A5749] max-w-2xl text-sm leading-relaxed font-serif">
-            Impeccable door-to-door luxury journeys. Commanded by distinguished chauffeurs, GPS monitored, and transparently priced.
-          </p>
+
+          {/* 4 Pillars of Royal Distinction */}
+          <div className="mt-10 pt-6 border-t border-[#C89D5C]/20 grid grid-cols-2 md:grid-cols-4 gap-4 text-left">
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 rounded-xl bg-[#551A0C] border border-[#C89D5C]/40 flex items-center justify-center text-[#DFB574] shrink-0">
+                <Shield size={16} />
+              </div>
+              <div>
+                <div className="text-xs font-bold text-white uppercase tracking-wider">Uniformed Chauffeurs</div>
+                <div className="text-[10px] text-[#FAF6F0]/60">Vetted &amp; Experienced Drivers</div>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 rounded-xl bg-[#551A0C] border border-[#C89D5C]/40 flex items-center justify-center text-[#DFB574] shrink-0">
+                <Clock size={16} />
+              </div>
+              <div>
+                <div className="text-xs font-bold text-white uppercase tracking-wider">On-Time Dispatch</div>
+                <div className="text-[10px] text-[#FAF6F0]/60">Doorstep Hotel &amp; Airport Pickup</div>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 rounded-xl bg-[#551A0C] border border-[#C89D5C]/40 flex items-center justify-center text-[#DFB574] shrink-0">
+                <Award size={16} />
+              </div>
+              <div>
+                <div className="text-xs font-bold text-white uppercase tracking-wider">Zero Hidden Fees</div>
+                <div className="text-[10px] text-[#FAF6F0]/60">GST &amp; Allowance Included</div>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 rounded-xl bg-[#551A0C] border border-[#C89D5C]/40 flex items-center justify-center text-[#DFB574] shrink-0">
+                <ShieldCheck size={16} />
+              </div>
+              <div>
+                <div className="text-xs font-bold text-white uppercase tracking-wider">GPS Monitored</div>
+                <div className="text-[10px] text-[#FAF6F0]/60">24/7 Live Concierge Support</div>
+              </div>
+            </div>
+          </div>
         </div>
 
-        {/* Booking Mode Tabs */}
-        <div className="flex overflow-x-auto lg:flex-wrap gap-3 mb-8 bg-white border border-[#D4C3B2] p-2 rounded-2xl w-full lg:w-fit shadow-sm font-serif">
-          <button
-            onClick={() => setBookingMode('ROUND_TRIP')}
-            className={`px-8 py-3 rounded-xl text-xs font-bold uppercase tracking-wider transition-all ${bookingMode === 'ROUND_TRIP' ? 'bg-[#551A0C] text-[#DFB574] shadow-md' : 'text-[#551A0C]/70 hover:text-[#551A0C]'
+        {/* ── Quick Service Mode & Quota Control Bar (matches Self-Drive toolbar) ── */}
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 mb-8 bg-[#FEFBF8] border border-[#E7DFD5] rounded-2xl p-3 md:px-5 md:py-3.5 shadow-sm">
+          <div className="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0 scrollbar-none">
+            <button
+              onClick={() => setBookingMode('ROUND_TRIP')}
+              className={`px-5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-all whitespace-nowrap cursor-pointer ${
+                bookingMode === 'ROUND_TRIP'
+                  ? 'bg-[#551A0C] text-[#DFB574] shadow-md border border-[#551A0C]'
+                  : 'bg-[#FAF6F0] border border-[#E7DFD5] text-[#551A0C]/80 hover:border-[#C89D5C] hover:text-[#551A0C]'
               }`}
-          >
-            Round Trip Packages
-          </button>
-          <button
-            onClick={() => setBookingMode('AIRPORT_TRANSFER')}
-            className={`px-8 py-3 rounded-xl text-xs font-bold uppercase tracking-wider transition-all ${bookingMode === 'AIRPORT_TRANSFER' ? 'bg-[#551A0C] text-[#DFB574] shadow-md' : 'text-[#551A0C]/70 hover:text-[#551A0C]'
+            >
+              Round Trip Packages
+            </button>
+            <button
+              onClick={() => setBookingMode('AIRPORT_TRANSFER')}
+              className={`px-5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-all whitespace-nowrap cursor-pointer ${
+                bookingMode === 'AIRPORT_TRANSFER'
+                  ? 'bg-[#551A0C] text-[#DFB574] shadow-md border border-[#551A0C]'
+                  : 'bg-[#FAF6F0] border border-[#E7DFD5] text-[#551A0C]/80 hover:border-[#C89D5C] hover:text-[#551A0C]'
               }`}
-          >
-            Airport Transfers
-          </button>
+            >
+              Airport Transfers
+            </button>
+          </div>
+
+          {bookingMode === 'ROUND_TRIP' && ROUNDTRIP_PACKAGES.length > 1 && (
+            <div className="flex items-center gap-2 overflow-x-auto pt-2 sm:pt-0 border-t sm:border-t-0 border-[#E7DFD5]">
+              <span className="hidden xl:inline text-[10px] font-bold uppercase tracking-[0.18em] text-[#8C6D53] mr-1">
+                Daily Quota:
+              </span>
+              {ROUNDTRIP_PACKAGES.map((pkg) => (
+                <button
+                  key={pkg.value}
+                  type="button"
+                  onClick={() => setSelectedRtPackage(pkg.value)}
+                  title={pkg.hint}
+                  className={`px-3.5 py-2 rounded-xl text-[10px] font-bold uppercase tracking-wider transition-all whitespace-nowrap cursor-pointer ${
+                    selectedRtPackage === pkg.value
+                      ? 'bg-[#551A0C] text-[#DFB574] shadow-xs border border-[#C89D5C]/60'
+                      : 'bg-[#FAF6F0] border border-[#E7DFD5] text-[#551A0C]/80 hover:border-[#C89D5C] hover:text-[#551A0C]'
+                  }`}
+                >
+                  {pkg.label}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
         {/* Main Split Layout */}
-        <div className="flex flex-col lg:flex-row items-start gap-8">
+        <div className="flex flex-col lg:flex-row items-start gap-8 xl:gap-10">
 
           {/* Sidebar — desktop only, mobile uses the drawer below */}
-          <aside className="hidden lg:block lg:w-[380px] shrink-0 space-y-6 lg:sticky lg:top-32 h-fit z-10">
-            <div className="card-luxury bg-white border border-[#D4C3B2] rounded-3xl p-7 shadow-[0_12px_32px_rgba(42,14,7,0.06)]">
-              <h2 className="font-serif font-bold text-base text-[#551A0C] uppercase tracking-wide mb-6 pb-4 border-b border-[#D4C3B2]">Route Configurator</h2>
+          <aside className="hidden lg:block w-[320px] xl:w-[360px] shrink-0 space-y-6 lg:sticky lg:top-28 h-fit z-10">
+            <div className="bg-gradient-to-b from-[#2A0E07] via-[#210A05] to-[#160501] border border-[#C89D5C]/35 rounded-3xl p-7 shadow-[0_24px_56px_-18px_rgba(37,9,3,0.55)]">
+              <div className="flex items-center gap-2 mb-6 pb-4 border-b border-[#C89D5C]/25">
+                <SlidersHorizontal size={16} className="text-[#DFB574]" />
+                <h2 className="font-bold text-sm text-[#FAF6F0] uppercase tracking-wide">Route Configurator</h2>
+              </div>
               {!isRouteConfigOpen && routeConfiguratorBody}
             </div>
           </aside>
 
           {/* Main Classes List */}
-          <div className="flex-1">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 border-b border-[#D4C3B2] pb-6">
-              <div>
-                <div className="flex items-center gap-2 mb-2">
-                  <span className="h-[1px] w-6 bg-[#C89D5C]"></span>
-                  <span className="text-[#C89D5C] text-[10px] font-bold uppercase tracking-[0.25em] font-mono">
-                    ✦ BESPOKE CHAUFFEUR CLASS ✦
-                  </span>
-                </div>
-                <h2 className="font-heading font-black text-2xl sm:text-3xl lg:text-4xl text-[#250903] uppercase tracking-tight">
-                  Choose Private Cab Class
-                </h2>
-                <p className="text-[#8C6D53] text-xs font-editorial italic mt-1 max-w-xl">
-                  Curated executive fleet with vetted chauffeurs, guaranteed on-time dispatch, and all-inclusive transparent tariffs.
-                </p>
+          <div className="flex-1 min-w-0 w-full">
+            {/* Header Bar (matches Self-Drive status bar) */}
+            <div className="flex items-center justify-between gap-3 mb-6 bg-[#FEFBF8] border border-[#E7DFD5] rounded-2xl px-5 py-3.5 shadow-xs">
+              <div className="text-xs text-[#8C6D53] font-bold uppercase tracking-[0.2em] flex items-center gap-2">
+                <span className="text-[#C89D5C]">✦</span>
+                <span>Showing {modeFilteredCars.length} chauffeured carriages available</span>
               </div>
+
+              {/* Mobile Route Configurator Button */}
               <button
                 type="button"
                 onClick={() => setIsRouteConfigOpen(true)}
-                className="lg:hidden w-full sm:w-auto flex items-center justify-center gap-2 bg-white border border-[#D4C3B2] rounded-xl px-5 py-3 text-xs font-bold uppercase tracking-widest text-[#551A0C] shadow-sm transition-colors hover:border-[#C89D5C] active:bg-[#FAF6F0] cursor-pointer"
+                className="lg:hidden flex items-center gap-2 bg-[#FAF6F0] border border-[#E7DFD5] rounded-xl px-4 py-2 text-xs font-bold uppercase tracking-wider text-[#551A0C] shadow-xs cursor-pointer"
               >
-                <SlidersHorizontal size={14} className="text-[#C89D5C]" /> Modify Route &amp; Dates
+                <SlidersHorizontal size={14} className="text-[#C89D5C]" /> Route &amp; Dates
               </button>
             </div>
-
-            {bookingMode === 'ROUND_TRIP' && ROUNDTRIP_PACKAGES.length > 1 && (
-              <div className="mb-8 card-luxury bg-white border border-[#D4C3B2] shadow-sm rounded-3xl p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                <div>
-                  <div className="flex items-center gap-2 mb-1">
-                    <Sparkles size={14} className="text-[#C89D5C]" />
-                    <span className="text-[11px] font-black uppercase tracking-[0.2em] text-[#551A0C] font-mono">Global Quota Package</span>
-                  </div>
-                  <span className="text-xs text-[#8C6D53] font-medium">Quickly switch standard daily limits across all fleet classes</span>
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  {ROUNDTRIP_PACKAGES.map((pkg) => (
-                    <button
-                      key={pkg.value}
-                      type="button"
-                      onClick={() => setSelectedRtPackage(pkg.value)}
-                      className={`px-4 py-2 rounded-full text-[10px] font-black uppercase tracking-wider transition-all cursor-pointer ${
-                        selectedRtPackage === pkg.value
-                          ? 'bg-[#551A0C] text-[#DFB574] shadow-md border border-[#C89D5C]/60 ring-2 ring-[#C89D5C]/20'
-                          : 'bg-[#F8F3EA] text-[#551A0C] hover:border-[#C89D5C] border border-[#D4C3B2] hover:bg-white'
-                      }`}
-                      title={pkg.hint}
-                    >
-                      {pkg.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
 
             <div className="space-y-6">
 
@@ -1401,12 +1505,12 @@ export default function TaxiClient({ initialCars, initialCities, taxiSettings, a
               className="fixed inset-0 bg-[#250903]/60 backdrop-blur-sm z-[100] lg:hidden"
               onClick={() => setIsRouteConfigOpen(false)}
             />
-            <div className="fixed top-0 left-0 h-full w-full max-w-sm bg-[#FEFBF8] border-r border-[#E7DFD5] shadow-2xl z-[101] flex flex-col lg:hidden font-serif">
-              <div className="flex items-center justify-between p-6 border-b border-[#E7DFD5] shrink-0">
-                <h2 className="font-bold text-sm text-[#551A0C] uppercase tracking-widest">Route Configurator</h2>
+            <div className="fixed top-0 left-0 h-full w-full max-w-sm bg-gradient-to-b from-[#2A0E07] via-[#210A05] to-[#160501] border-r border-[#C89D5C]/35 shadow-2xl z-[101] flex flex-col lg:hidden font-serif">
+              <div className="flex items-center justify-between p-6 border-b border-[#C89D5C]/25 shrink-0">
+                <h2 className="font-bold text-sm text-[#FAF6F0] uppercase tracking-widest">Route Configurator</h2>
                 <button
                   onClick={() => setIsRouteConfigOpen(false)}
-                  className="w-9 h-9 rounded-full bg-[#FAF6F0] border border-[#E7DFD5] flex items-center justify-center text-[#8C6D53] hover:text-[#551A0C] transition-colors"
+                  className="w-9 h-9 rounded-full bg-[#170501]/80 border border-[#C89D5C]/35 flex items-center justify-center text-[#DFB574] hover:text-white transition-colors cursor-pointer"
                 >
                   <X size={16} />
                 </button>
@@ -1414,10 +1518,10 @@ export default function TaxiClient({ initialCars, initialCities, taxiSettings, a
               <div className="flex-1 overflow-y-auto p-6">
                 {routeConfiguratorBody}
               </div>
-              <div className="p-6 border-t border-[#E7DFD5] shrink-0">
+              <div className="p-6 border-t border-[#C89D5C]/25 shrink-0">
                 <button
                   onClick={() => setIsRouteConfigOpen(false)}
-                  className="w-full btn-luxury btn-luxury-shine text-[#DFB574] px-4 py-3 rounded-xl text-[10px] font-bold uppercase tracking-widest shadow-md"
+                  className="w-full btn-luxury-shine bg-gradient-to-r from-[#DFB574] to-[#C89D5C] text-[#240C06] px-4 py-3 rounded-xl text-[10px] font-extrabold uppercase tracking-widest shadow-md cursor-pointer border border-[#DFB574]/60"
                 >
                   Done
                 </button>

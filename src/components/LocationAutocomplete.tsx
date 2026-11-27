@@ -12,6 +12,7 @@ interface LocationAutocompleteProps {
   icon?: React.ReactNode;
   className?: string;
   searchAnywhere?: boolean;
+  theme?: 'light' | 'dark';
 }
 
 export default function LocationAutocomplete({
@@ -19,9 +20,10 @@ export default function LocationAutocomplete({
   value,
   onChange,
   placeholder = 'Search location...',
-  icon = <MapPin className="text-green-700" size={16} />,
+  icon,
   className = '',
-  searchAnywhere = false
+  searchAnywhere = false,
+  theme = 'light',
 }: LocationAutocompleteProps) {
   const [query, setQuery] = useState(value);
   const [results, setResults] = useState<OSMLocation[]>([]);
@@ -75,19 +77,26 @@ export default function LocationAutocomplete({
     setIsOpen(false);
   };
 
+  const dark = theme === 'dark';
+  const renderedIcon = icon ?? <MapPin className={dark ? 'text-[#DFB574]' : 'text-green-700'} size={16} />;
+
   return (
     <div
-      className="bg-white border border-brand-border hover:border-brand-gold/50 transition-colors rounded-xl p-4 flex flex-col shadow-[0_2px_10px_rgba(0,0,0,0.03)] relative w-full"
+      className={`transition-colors rounded-xl p-4 flex flex-col relative w-full border ${
+        dark
+          ? 'bg-[#170501]/80 border-[#C89D5C]/30 hover:border-[#DFB574]/70 focus-within:border-[#DFB574]'
+          : 'bg-white border-brand-border hover:border-brand-gold/50 shadow-[0_2px_10px_rgba(0,0,0,0.03)]'
+      }`}
       ref={wrapperRef}
     >
       {label && (
-        <label className="text-xs text-gray-500 mb-2 font-mono uppercase tracking-wider">
+        <label className={`text-xs mb-2 font-mono uppercase tracking-wider ${dark ? 'text-[#DFB574]/85' : 'text-gray-500'}`}>
           {label}
         </label>
       )}
-      <div className="flex items-center gap-2 text-gray-800 relative">
+      <div className={`flex items-center gap-2 relative ${dark ? 'text-[#FAF6F0]' : 'text-gray-800'}`}>
         <div className="flex items-center justify-center shrink-0">
-          {icon}
+          {renderedIcon}
         </div>
         <input
           type="text"
@@ -97,29 +106,37 @@ export default function LocationAutocomplete({
             if (results.length > 0) setIsOpen(true);
           }}
           placeholder={placeholder}
-          className={`w-full bg-transparent text-sm font-semibold outline-none text-gray-900 placeholder-gray-400 min-w-0 ${className}`}
+          className={`w-full bg-transparent text-sm font-semibold outline-none min-w-0 ${
+            dark ? 'text-[#FAF6F0] placeholder-[#FAF6F0]/40' : 'text-gray-900 placeholder-gray-400'
+          } ${className}`}
         />
         {isLoading && (
           <div className="shrink-0 flex items-center justify-center">
-            <Loader2 className="animate-spin text-gray-400" size={14} />
+            <Loader2 className={`animate-spin ${dark ? 'text-[#DFB574]' : 'text-gray-400'}`} size={14} />
           </div>
         )}
       </div>
 
       {/* Dropdown */}
       {isOpen && results.length > 0 && (
-        <div className="absolute top-full left-0 right-0 mt-2 bg-white border border-gray-200 rounded-xl shadow-xl z-50 max-h-60 overflow-y-auto custom-scrollbar">
+        <div className={`absolute top-full left-0 right-0 mt-2 border rounded-xl shadow-xl z-50 max-h-60 overflow-y-auto custom-scrollbar ${
+          dark ? 'bg-[#210A05] border-[#C89D5C]/35' : 'bg-white border-gray-200'
+        }`}>
           {results.map((loc, idx) => (
             <button
               key={`${loc.place_id}-${idx}`}
               type="button"
               onClick={() => handleSelect(loc)}
-              className="w-full text-left px-4 py-3 hover:bg-gray-50 border-b border-gray-100 last:border-0 flex items-start gap-3 transition-colors"
+              className={`w-full text-left px-4 py-3 border-b last:border-0 flex items-start gap-3 transition-colors cursor-pointer ${
+                dark
+                  ? 'hover:bg-[#2F1108] border-[#C89D5C]/15'
+                  : 'hover:bg-gray-50 border-gray-100'
+              }`}
             >
-              <MapPin className="text-gray-400 mt-1 shrink-0" size={14} />
+              <MapPin className={`mt-1 shrink-0 ${dark ? 'text-[#DFB574]' : 'text-gray-400'}`} size={14} />
               <div>
-                <div className="text-sm font-semibold text-gray-900">{loc.display_name.split(',')[0]}</div>
-                <div className="text-[10px] text-gray-500 line-clamp-1">{loc.display_name}</div>
+                <div className={`text-sm font-semibold ${dark ? 'text-[#FAF6F0]' : 'text-gray-900'}`}>{loc.display_name.split(',')[0]}</div>
+                <div className={`text-[10px] line-clamp-1 ${dark ? 'text-[#FAF6F0]/55' : 'text-gray-500'}`}>{loc.display_name}</div>
               </div>
             </button>
           ))}

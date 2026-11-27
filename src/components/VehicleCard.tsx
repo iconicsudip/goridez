@@ -222,7 +222,7 @@ const THEMES = {
 } as const;
 
 export default function VehicleCard({
-  car, layout = 'vertical', theme = 'dark', href, stage, perks, maxFeatures = 3,
+  car, layout = 'vertical', theme = 'light', href, stage, perks, maxFeatures = 3,
   priceLabel = 'Tariff begins at', price, priceSuffix = 'per 24-hr cycle', priceNote, breakdown,
   cta, secondary, extra,
 }: VehicleCardProps) {

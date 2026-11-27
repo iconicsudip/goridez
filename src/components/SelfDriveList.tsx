@@ -110,10 +110,10 @@ export default function SelfDriveList({
         maxFeatures={horizontal ? 6 : 3}
         extra={
           <div className="mb-3 flex flex-wrap gap-1.5">
-            <span className="flex items-center gap-1 rounded-full border border-[#C89D5C]/30 bg-[#140502]/80 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-[#DFB574]">
+            <span className="flex items-center gap-1 rounded-full border border-[#C89D5C]/35 bg-[#FAF6F0] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-[#551A0C]">
               <ShieldCheck size={11} className="text-[#C89D5C]" /> Comprehensive Insurance
             </span>
-            <span className="flex items-center gap-1 rounded-full border border-[#C89D5C]/30 bg-[#140502]/80 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-[#DFB574]">
+            <span className="flex items-center gap-1 rounded-full border border-[#C89D5C]/35 bg-[#FAF6F0] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-[#551A0C]">
               <CheckCircle size={11} className="text-[#C89D5C]" /> GPS Monitored &amp; SOS
             </span>
           </div>
@@ -124,11 +124,11 @@ export default function SelfDriveList({
         breakdown={
           horizontal
             ? [
-                { label: 'Base fare', value: `₹${finalPrice.toLocaleString('en-IN')}` },
-                { label: 'GST (18%)', value: `₹${gstAmount.toLocaleString('en-IN')}` },
-                ...(deposit > 0 ? [{ label: 'Refundable deposit', value: `₹${deposit.toLocaleString('en-IN')}`, strong: true }] : []),
-                { label: 'Advance to reserve', value: `₹${Math.round(totalWithGst * 0.3).toLocaleString('en-IN')} (30%)` },
-              ]
+              { label: 'Base fare', value: `₹${finalPrice.toLocaleString('en-IN')}` },
+              { label: 'GST (18%)', value: `₹${gstAmount.toLocaleString('en-IN')}` },
+              ...(deposit > 0 ? [{ label: 'Refundable deposit', value: `₹${deposit.toLocaleString('en-IN')}`, strong: true }] : []),
+              { label: 'Advance to reserve', value: `₹${Math.round(totalWithGst * 0.3).toLocaleString('en-IN')} (30%)` },
+            ]
             : undefined
         }
         cta={{
@@ -186,11 +186,10 @@ export default function SelfDriveList({
                 setCurrentPage(page);
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
-              className={`w-10 h-10 rounded-xl border text-xs font-bold transition-all cursor-pointer ${
-                currentPage === page
-                  ? 'bg-[#551A0C] border-[#551A0C] text-[#DFB574] shadow-md'
-                  : 'border-[#E7DFD5] bg-[#FEFBF8] text-[#551A0C] hover:border-[#C89D5C]'
-              }`}
+              className={`w-10 h-10 rounded-xl border text-xs font-bold transition-all cursor-pointer ${currentPage === page
+                ? 'bg-[#551A0C] border-[#551A0C] text-[#DFB574] shadow-md'
+                : 'border-[#E7DFD5] bg-[#FEFBF8] text-[#551A0C] hover:border-[#C89D5C]'
+                }`}
             >
               {page}
             </button>
